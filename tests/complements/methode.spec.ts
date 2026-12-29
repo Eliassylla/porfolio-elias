@@ -10,10 +10,13 @@ const relever = (page: Page) =>
     const film = document.querySelector<HTMLElement>("[data-film]")!;
     const carte = film.parentElement!.getBoundingClientRect();
     const f = film.getBoundingClientRect();
+    // Agrandie, la carte est une découpe dans un cadre qui a déjà la taille de l'écran.
+    const [haut, droite, bas, gauche] = (film.style.clipPath.match(/inset\((.*?) round/)?.[1] ?? "0 0 0 0").split(" ").map(parseFloat)
+      .reduce<number[]>((l, n, i, t) => (i ? l : [n, t[1] ?? n, t[2] ?? n, t[3] ?? t[1] ?? n]), []);
     const titre = document.querySelector<HTMLElement>("#methode")!;
     return {
       y: Math.round(scrollY),
-      film: [f.left, f.top, f.width, f.height].map(Math.round),
+      film: [f.left + gauche, f.top + haut, f.width - gauche - droite, f.height - haut - bas].map(Math.round),
       carte: [carte.left, carte.top, carte.width, carte.height].map(Math.round),
       cache: getComputedStyle(film).visibility === "hidden",
       methode: getComputedStyle(titre.closest("section")!).opacity,
@@ -54,21 +57,34 @@ test("la carte vidéo grandit jusqu'à l'écran, puis Méthode prend sa place, e
   await expect(page.getByRole("heading", { level: 2, name: "Méthode" })).toBeInViewport();
   const etapes = page.getByRole("region", { name: "Méthode" }).getByRole("listitem");
   await expect(etapes).toHaveCount(5);
-  for (let i = 0; i < 5; i++) {
-    await etapes.nth(i).scrollIntoViewIfNeeded();
-    await expect(etapes.nth(i)).toContainText(ETAPES[i]);
-    await expect(etapes.nth(i)).toHaveCSS("opacity", "1", { timeout: 8_000 });
+  const places = () => etapes.evaluateAll((l) => l.map((e) => Number(getComputedStyle(e.querySelector(".dessin")!).opacity)));
+  // D'un seul grand geste, elles arrivent quand même une par une : jamais deux en train d'apparaître.
+  const suivi: number[][] = [];
+  for (let i = 0; i < 90; i++) {
+    if (i % 6 === 0) await page.mouse.wheel(0, 900);
+    const etat = await places();
+    suivi.push(etat);
+    if (etat.every((o) => o === 1)) break;
+    await page.waitForTimeout(60);
   }
+  for (const etat of suivi) {
+    expect(etat.filter((o) => o > 0 && o < 1).length).toBeLessThanOrEqual(1);
+    for (let i = 1; i < 5; i++) if (etat[i] > 0) expect(etat[i - 1]).toBe(1);
+  }
+  expect(suivi[suivi.length - 1]).toEqual([1, 1, 1, 1, 1]);
+  for (let i = 0; i < 5; i++) await expect(etapes.nth(i)).toContainText(ETAPES[i]);
 
   // En remontant, la vidéo redevient une carte.
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 90; i++) {
     const { film, carte, cache } = await relever(page);
     if (!cache && film.every((n, k) => Math.abs(n - carte[k]) <= 1) && carte[1] > 0) break;
     await page.mouse.wheel(0, -200);
     await page.waitForTimeout(250);
   }
+  await page.waitForTimeout(600);
   const retour = await relever(page);
   expect(retour.film).toEqual(retour.carte);
+  expect(await places()).toEqual([0, 0, 0, 0, 0]);
 });
 
 test("les cinq étapes se lisent sans chevauchement", async ({ page }) => {

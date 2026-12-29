@@ -25,8 +25,10 @@ export function Video({ immobile, suite }: { immobile: boolean; suite?: ReactNod
       if (e.isIntersecting && voulue.current) lire();
       else if (!e.isIntersecting) element.pause();
     }, { threshold: 0.35 });
-    approche.observe(element);
-    ecran.observe(element);
+    // La carte, pas la vidéo : pendant la transition, la vidéo dépasse largement de l'écran.
+    const carte = element.closest("[data-film]")!.parentElement!;
+    approche.observe(carte);
+    ecran.observe(carte);
     return () => { approche.disconnect(); ecran.disconnect(); };
   }, [immobile]);
 

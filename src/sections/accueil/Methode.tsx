@@ -1,10 +1,6 @@
-import { forwardRef, useEffect, useRef, type ReactNode } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { forwardRef, type ReactNode } from "react";
 import { businessInfo } from "@/data/business";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(useGSAP);
 
 const BLEU = "#1D5BFF", VERT = "#12A150", ENCRE = "#111114", FILET = "#E4E4EA";
 
@@ -70,96 +66,22 @@ const DESSINS: ReactNode[] = [
   </>,
 ];
 
-/** Ce qui bouge dans chaque dessin, une seule fois, quand son étape arrive. */
-const GESTES: ((tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void)[] = [
-  (tl, q) => tl
-    .from(q(".ligne"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.12, ease: "power3.out" })
-    .from(q(".prix"), { scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(1.7)" }, "-=0.15"),
-  (tl, q) => tl.from(q(".place"), { opacity: 0, scale: 0.86, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.16, ease: "power3.out" }),
-  (tl, q) => {
-    const part = q(".part")[0];
-    const n = { p: 0 };
-    tl.set(part, { textContent: "0 %" }, 0)
-      .to(n, { p: 70, duration: 1.3, ease: "power2.inOut", onUpdate: () => { part.textContent = `${Math.round(n.p)} %`; } }, 0)
-      .from(q(".barre"), { attr: { width: 0 }, duration: 1.3, ease: "power2.inOut" }, 0);
-  },
-  (tl, q) => tl
-    .from(q(".trace"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.45, stagger: 0.14, ease: "power3.out" })
-    .from(q(".coche"), { scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.28, ease: "back.out(2)" }, "-=0.1")
-    .from(q(".tour"), { rotation: -360, transformOrigin: "50% 50%", duration: 1.1, ease: "power2.inOut" }, "<"),
-  (tl, q) => tl
-    .from(q(".rond"), { scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(1.6)" })
-    .from(q(".coche"), { scale: 0, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, "-=0.15"),
-];
-
-interface Props {
-  immobile?: boolean;
-  /** Les étapes attendent la fin de la transition. */
-  retenue?: boolean;
-  className?: string;
-}
-
 /** Les cinq étapes, en colonne sur téléphone et en ligne sur ordinateur. */
-export const Methode = forwardRef<HTMLElement, Props>(function Methode({ immobile = false, retenue = false, className }, ref) {
-  const liste = useRef<HTMLOListElement>(null);
-  const attend = useRef(retenue);
-  const lancer = useRef<() => void>(() => undefined);
-
-  useGSAP(() => {
-    if (immobile) return;
-    const etapes = Array.from(liste.current!.children) as HTMLElement[];
-    const jeux = etapes.map((etape, i) => {
-      const q = gsap.utils.selector(etape);
-      const tl = gsap.timeline({ paused: true });
-      if (i) tl.from(q(".trait"), { scale: 0, duration: 0.3, ease: "none" });
-      tl.from(etape, { y: 30, opacity: 0, duration: 0.55, ease: "power3.out" }, i ? 0.15 : 0);
-      const geste = gsap.timeline();
-      GESTES[i](geste, q);
-      return tl.add(geste, i ? 0.4 : 0.25);
-    });
-    const vues = new Set<number>();
-    let prochaine = 0;
-    // Jamais deux départs en même temps : sur ordinateur, les cinq étapes sont à l'écran ensemble.
-    lancer.current = () => {
-      if (attend.current) return;
-      for (const i of Array.from(vues).sort((a, b) => a - b)) {
-        const depart = Math.max(gsap.ticker.time, prochaine);
-        gsap.delayedCall(depart - gsap.ticker.time, () => jeux[i].play());
-        prochaine = depart + 0.35;
-        vues.delete(i);
-      }
-    };
-    const ecran = new IntersectionObserver((releves) => {
-      for (const { isIntersecting, target } of releves) {
-        if (!isIntersecting) continue;
-        vues.add(etapes.indexOf(target as HTMLElement));
-        ecran.unobserve(target);
-      }
-      lancer.current();
-    }, { threshold: 0.35 });
-    etapes.forEach((e) => ecran.observe(e));
-    return () => ecran.disconnect();
-  }, { scope: liste, dependencies: [immobile] });
-
-  useEffect(() => {
-    attend.current = retenue;
-    lancer.current();
-  }, [retenue]);
-
+export const Methode = forwardRef<HTMLElement, { className?: string }>(function Methode({ className }, ref) {
   return (
     <section ref={ref} aria-labelledby="methode" className={cn("relative bg-papier pb-24 pt-25 text-encre md:pb-32 md:pt-36", className)}>
       <div className="mx-auto w-[min(30rem,calc(100%-2.5rem))] md:w-[min(60rem,calc(100%-2.5rem))]">
         <h2 id="methode" className="w-fit font-titre text-4xl font-semibold leading-none tracking-[-0.033em] md:text-[3.5rem]">Méthode</h2>
-        <ol ref={liste} className="mt-11 md:mt-16 md:grid md:grid-cols-5 md:gap-x-6 lg:gap-x-12">
+        <ol className="mt-11 md:mt-16 md:grid md:grid-cols-5 md:gap-x-6 lg:gap-x-12">
           {businessInfo.accueil.methode.map(({ nom, phrase }, i) => (
             <li key={nom} className="relative flex gap-6 pb-12 last:pb-0 md:block md:pb-0">
               {i > 0 && (
                 <span aria-hidden="true" className="trait absolute -top-[2.125rem] left-[3.6875rem] h-[1.375rem] w-0.5 rounded-full bg-bleu max-lg:md:hidden lg:-left-[2.375rem] lg:top-[3.6rem] lg:h-0.5 lg:w-7" />
               )}
-              <svg viewBox="0 0 120 92" aria-hidden="true" className="w-[7.5rem] shrink-0 overflow-visible drop-shadow-[0_5px_9px_rgb(11_31_85/0.1)] md:w-full">
+              <svg viewBox="0 0 120 92" aria-hidden="true" className="dessin w-[7.5rem] shrink-0 overflow-visible drop-shadow-[0_5px_9px_rgb(11_31_85/0.1)] md:w-full">
                 {DESSINS[i]}
               </svg>
-              <div className="pt-0.5 md:pt-6">
+              <div className="texte pt-0.5 md:pt-6">
                 <h3 className="flex items-baseline gap-2 font-titre text-[1.4375rem] font-semibold leading-tight tracking-[-0.026em] max-lg:md:text-xl">
                   <span aria-hidden="true" className="font-sans text-[1.0625rem] tracking-normal text-bleu">{i + 1}</span>
                   {nom}

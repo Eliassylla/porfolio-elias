@@ -4,11 +4,13 @@ import { useGSAP } from "@gsap/react";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { GRAND_ECRAN, MOINS_D_ANIMATIONS, ORDINATEUR, TELEPHONE_DEBOUT, useMedia } from "@/hooks/useMedia";
+import { cn } from "@/lib/utils";
 import { decouper, grille } from "./carres";
 import { LISSE, SORTIE, borne } from "./courbes";
 import { DEBUT, FIN, RETOUR } from "./ecriture";
 import { peindre } from "./peindre";
 import { Mots, PhrasesImmobiles } from "./Phrases";
+import { conduireEtapes } from "./etapes";
 import { Methode } from "./Methode";
 import { Services } from "./Services";
 
@@ -91,7 +93,7 @@ export function Passage() {
   const mode: Mode = immobile ? "immobile" : grand ? "ordinateur" : debout ? "telephone" : "libre";
   const posee = useMemePlace(mode);
 
-  if (mode === "immobile") return <><PhrasesImmobiles /><Services /><Methode immobile /></>;
+  if (mode === "immobile") return <><PhrasesImmobiles /><Services /><Methode /></>;
   if (mode === "libre") return <PhrasesLibres key={String(uneLigne)} uneLigne={uneLigne} />;
   return <PassageRetenu key={mode} ordinateur={mode === "ordinateur"} uneLigne={uneLigne} posee={posee} />;
 }
@@ -155,6 +157,8 @@ function useBoucle(active: boolean, uneLigne: boolean) {
 /** Écran trop bas pour retenir la page (téléphone couché) : les sections se suivent simplement. */
 function PhrasesLibres({ uneLigne }: { uneLigne: boolean }) {
   const { cadre, mots, bouton } = useBoucle(true, uneLigne);
+  const methode = useRef<HTMLElement>(null);
+  useGSAP(() => conduireEtapes(methode.current!, false), { dependencies: [] });
   return (
     <>
       <section ref={cadre} data-testid="phrases" className="relative flex h-svh items-center justify-center overflow-hidden">
@@ -162,7 +166,7 @@ function PhrasesLibres({ uneLigne }: { uneLigne: boolean }) {
         {bouton}
       </section>
       <Services />
-      <Methode />
+      <div><Methode ref={methode} /></div>
     </>
   );
 }
@@ -179,7 +183,6 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
   const grandTitre = useRef<HTMLParagraphElement>(null);
   const methode = useRef<HTMLElement>(null);
   const [ouverte, setOuverte] = useState(false);
-  const [arrivee, setArrivee] = useState(false);
   const { cadre: papier, mots, bouton, figer } = useBoucle(!ordinateur, uneLigne);
 
   useGSAP(() => {
@@ -310,42 +313,62 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     const titre = suite.querySelector("h2")!;
     const mot = grandTitre.current!;
 
-    let m: { x: number; y: number; l: number; h: number; L: number; H: number; rayon: number; dx: number; dy: number; echelle: number };
+    let m: { x: number; y: number; l: number; h: number; L: number; H: number; F: number; rayon: number; dx: number; dy: number; echelle: number };
     const mesurer = () => {
-      // Des mesures de mise en page, prises comme si la page était retenue : le bas de Services au bas de l'écran.
+      // Des écarts entre boîtes, au dixième de pixel : ils ne dépendent ni du scroll ni de la page retenue.
       const ecran = papier.current!.firstElementChild as HTMLElement;
-      let x = 0, y = 0;
-      for (let e: HTMLElement | null = carte; e && e !== racine; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+      const r = racine.getBoundingClientRect(), c = carte.getBoundingClientRect();
+      const s = suite.getBoundingClientRect(), t = titre.getBoundingClientRect();
       const corps = (e: HTMLElement) => parseFloat(getComputedStyle(e).fontSize);
-      const L = racine.offsetWidth;
+      const reserveBas = 12 * parseFloat(getComputedStyle(document.documentElement).fontSize);
       // Sur iPhone, l'écran est plus haut quand la barre d'adresse se replie.
-      const H = Math.max(window.innerHeight, papier.current!.offsetHeight - 12 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+      const H = Math.max(window.innerHeight, papier.current!.offsetHeight - reserveBas);
       m = {
-        x, y: ecran.offsetHeight - (racine.offsetHeight - y), l: carte.offsetWidth, h: carte.offsetHeight, L, H,
+        // Page retenue, le bas de Services est au bas de l'écran.
+        x: c.left - r.left, y: ecran.offsetHeight - (r.bottom - c.top), l: c.width, h: c.height, L: r.width, H,
+        // Elle dépasse en bas : la page continue sous la barre d'adresse, et le fond sombre s'y verrait.
+        F: H + reserveBas,
         rayon: ordinateur ? 35 : 28,
-        dx: titre.offsetLeft + titre.offsetWidth / 2 - L / 2,
-        dy: titre.offsetTop + titre.offsetHeight / 2 - H / 2,
+        dx: t.left + t.width / 2 - s.left - r.width / 2,
+        dy: t.top + t.height / 2 - s.top - H / 2,
         echelle: corps(titre) / corps(mot),
       };
       if (!ordinateur) zone.current!.style.top = `calc(100svh - ${zone.current!.offsetHeight}px)`;
     };
 
+    // Pendant la transition, la carte a déjà la taille de l'écran : seule sa découpe s'ouvre et se referme.
+    // Changer sa taille à chaque image l'arrondirait au pixel, et le cadre tremblerait.
+    let etalee = false;
+    const etaler = (oui: boolean) => {
+      etalee = oui;
+      const { x, y, L, H, F } = m;
+      const cote = Math.max(L, F);
+      gsap.set(film, oui
+        ? { left: -x, top: -y, right: "auto", bottom: "auto", width: L, height: F, borderRadius: 0 }
+        : { clearProps: "left,top,right,bottom,width,height,borderRadius,clipPath" });
+      gsap.set(video, oui
+        ? { position: "absolute", left: (L - cote) / 2, top: (F - cote) / 2, width: cote, height: cote, maxWidth: "none", willChange: "transform" }
+        : { clearProps: "all" });
+      gsap.set(mot, oui ? { bottom: F - H } : { clearProps: "bottom" });
+      if (!oui) pause.style.transform = "";
+    };
+
     const rendre = (p: number) => {
       const k = LISSE(borne(p / 0.5));
-      const s = film.style;
-      if (p <= 0) {
-        for (const c of ["left", "top", "right", "bottom", "width", "height", "borderRadius"] as const) s[c] = "";
-      } else {
-        s.right = s.bottom = "auto";
-        s.left = `${-m.x * k}px`;
-        s.top = `${-m.y * k}px`;
-        s.width = `${m.l + (m.L - m.l) * k}px`;
-        s.height = `${m.h + (m.H - m.h) * k}px`;
-        s.borderRadius = `${m.rayon * (1 - k)}px`;
-      }
       const clair = borne((p - 0.44) / 0.3);
-      video.style.filter = clair > 0 && clair < 1 ? `blur(${(14 * clair).toFixed(1)}px)` : "";
-      video.style.transform = clair > 0 && clair < 1 ? `scale(${1 + 0.08 * clair})` : "";
+      if (p > 0 !== etalee) etaler(p > 0);
+      if (p > 0) {
+        const { x, y, l, h, L, F, rayon } = m;
+        const reste = 1 - k;
+        const [haut, droite, bas, gauche] = [y * reste, (L - x - l) * reste, (F - y - h) * reste, x * reste];
+        film.style.clipPath = `inset(${haut}px ${droite}px ${bas}px ${gauche}px round ${rayon * reste}px)`;
+        // La vidéo est carrée : elle couvre toujours la découpe, au même cadrage que dans la carte.
+        const cote = Math.max(L, F), carree = Math.max(l, h);
+        const echelle = ((carree + (cote - carree) * k) / cote) * (1 + 0.08 * clair);
+        video.style.transform = `translate3d(${(gauche - droite) / 2}px, ${(haut - bas) / 2}px, 0) scale(${echelle})`;
+        video.style.filter = clair > 0 && clair < 1 ? `blur(${(14 * clair).toFixed(1)}px)` : "";
+        pause.style.transform = `translate(${-droite}px, ${-bas}px)`;
+      }
       voile.current!.style.opacity = String(clair);
       pause.style.opacity = String(1 - borne(p / 0.12));
       pause.style.visibility = p < 0.12 ? "" : "hidden";
@@ -356,10 +379,9 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       mot.style.transform = `translate(${m.dx * pose}px, ${m.dy * pose}px) scale(${(0.92 + 0.08 * nait) * (1 - (1 - m.echelle) * pose)})`;
 
       const fini = p >= 1;
-      s.visibility = fini ? "hidden" : "";
+      film.style.visibility = fini ? "hidden" : "";
       suite.style.opacity = fini ? "" : "0";
       suite.style.pointerEvents = fini ? "" : "none";
-      if (fini) setArrivee(true);
     };
 
     const horloge = { p: 0 };
@@ -370,14 +392,16 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       const ecran = papier.current!.firstElementChild as HTMLElement;
       return dehors.current!.getBoundingClientRect().top + window.scrollY + zone.current!.offsetHeight - ecran.offsetHeight;
     };
+    // Le début laisse la carte entière à l'écran, et la fin laisse « Méthode » se poser avant que la page reparte.
+    const place = (progress: number) => borne((progress - 0.06) / 0.89);
     ScrollTrigger.create({
       ...(ordinateur
         ? { trigger: racine, start: "bottom bottom", end: () => `+=${longueur()}`, pin: racine }
         : { start: debut, end: () => debut() + longueur() }),
       onUpdate: ({ progress }) => {
-        // Le début de la distance laisse la carte entière à l'écran avant qu'elle ne bouge.
-        const vise = borne((progress - 0.06) / 0.94);
-        if (ordinateur || progress === 0 || progress === 1) {
+        const vise = place(progress);
+        // Tout en haut, la carte finit de se refermer en douceur : elle suit la page, rien ne la presse.
+        if (ordinateur || progress === 1) {
           gsap.killTweensOf(horloge);
           horloge.p = vise;
           rendre(vise);
@@ -386,10 +410,12 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       onRefresh: ({ progress }) => {
         mesurer();
         gsap.killTweensOf(horloge);
-        horloge.p = borne((progress - 0.06) / 0.94);
+        horloge.p = place(progress);
+        if (etalee) etaler(true);
         rendre(horloge.p);
       },
     });
+    conduireEtapes(suite, ordinateur ? "pin" : "sticky");
   }, { dependencies: [] });
 
   const suite = (
@@ -435,7 +461,10 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         {!ordinateur && <div ref={reserveFin} className="h-[150svh]" />}
       </div>
       {/* Remontée d'un écran : elle arrive sous la vidéo agrandie quand la page repart. */}
-      <Methode ref={methode} retenue={!arrivee} className="-mt-[100svh] min-h-svh" />
+      <div className="-mt-[100svh] bg-papier">
+        <Methode ref={methode} className={cn("min-h-svh", !ordinateur && "sticky top-0")} />
+        {!ordinateur && <div aria-hidden="true" />}
+      </div>
     </>
   );
 }
