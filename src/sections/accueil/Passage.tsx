@@ -35,8 +35,16 @@ type Mode = "immobile" | "ordinateur" | "telephone" | "libre";
 /** Au milieu de l'écran, avec ou sans défilement adouci. */
 function centrer(element: Element) {
   const doux = ScrollSmoother.get();
-  if (doux) doux.scrollTo(element, false, "center center");
-  else element.scrollIntoView({ block: "center" });
+  if (doux) {
+    doux.scrollTo(element, false, "center center");
+    return;
+  }
+  // Tant que la page est retenue (`sticky`), l'élément avance moins que le défilement : on s'y reprend.
+  for (let essai = 0; essai < 8; essai++) {
+    const { top, height } = element.getBoundingClientRect();
+    if (Math.abs(top + height / 2 - window.innerHeight / 2) < 4) return;
+    element.scrollIntoView({ block: "center", behavior: "instant" });
+  }
 }
 
 /**

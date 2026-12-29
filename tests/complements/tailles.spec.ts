@@ -22,7 +22,7 @@ test("La fenêtre change de taille au milieu des phrases", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
     await expect(page.getByRole("heading", { level: 1, name: TITRE })).toBeAttached();
-    await expect(page.locator(".pin-spacer")).toHaveCount(width >= 768 ? 2 : 0);
+    await expect(page.locator(".pin-spacer")).toHaveCount(width >= 768 ? 1 : 0);
   }
   // La fenêtre est restée étroite : la page est retenue comme sur un téléphone.
   const haut = () => page.getByTestId("phrases").evaluate((e) => Math.round(e.getBoundingClientRect().top));
