@@ -21,15 +21,22 @@ for (let n = 0; n < 12; n++) {
         v[nom] = (() => { note(`appel ${nom}`); return vrai(); }) as never;
       }
     });
-    const pose = async () => {
-      let avant = await haut();
-      for (let c = 0, i = 0; c < 3 && i < 60; i++) {
-        await page.waitForTimeout(100);
-        const y = await haut();
-        c = Math.abs(y - avant) < 0.5 ? c + 1 : 0;
-        avant = y;
-      }
-    };
+    const pose = () => carte.evaluate(
+    (el) =>
+      new Promise<void>((fini) => {
+        let avant = el.getBoundingClientRect().top;
+        let calmes = 0;
+        let vues = 0;
+        const image = () => {
+          const y = el.getBoundingClientRect().top;
+          calmes = Math.abs(y - avant) < 0.3 ? calmes + 1 : 0;
+          avant = y;
+          if (calmes >= 20 || ++vues > 600) fini();
+          else requestAnimationFrame(image);
+        };
+        requestAnimationFrame(image);
+      }),
+  );
     for (let i = 0; i < 40; i++) {
       const reste = (await haut()) - 1180 * 0.3;
       if (reste < 59) break;

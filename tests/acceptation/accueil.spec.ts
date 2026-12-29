@@ -34,16 +34,25 @@ async function ouvrir(page: Page) {
 
 const haut = (cible: Locator) => cible.evaluate((el) => el.getBoundingClientRect().top);
 
-/** Attend que le défilement adouci se pose : trois relevés de suite au même endroit. */
-async function poser(page: Page, cible: Locator) {
-  let avant = await haut(cible);
-  for (let calmes = 0, i = 0; calmes < 3 && i < 60; i++) {
-    await page.waitForTimeout(100);
-    const y = await haut(cible);
-    calmes = Math.abs(y - avant) < 0.5 ? calmes + 1 : 0;
-    avant = y;
-  }
-}
+/** Attend que le défilement adouci se pose : vingt images affichées de suite au même endroit.
+ *  On compte les images, pas les secondes : sur une machine lente, la page peut se figer en route. */
+const poser = (cible: Locator) =>
+  cible.evaluate(
+    (el) =>
+      new Promise<void>((fini) => {
+        let avant = el.getBoundingClientRect().top;
+        let calmes = 0;
+        let vues = 0;
+        const image = () => {
+          const y = el.getBoundingClientRect().top;
+          calmes = Math.abs(y - avant) < 0.3 ? calmes + 1 : 0;
+          avant = y;
+          if (calmes >= 20 || ++vues > 600) fini();
+          else requestAnimationFrame(image);
+        };
+        requestAnimationFrame(image);
+      }),
+  );
 
 /** Descend à la molette, comme un visiteur, jusqu'à ce que la cible soit bien à l'écran. */
 async function amener(page: Page, cible: Locator) {
@@ -52,7 +61,7 @@ async function amener(page: Page, cible: Locator) {
     const reste = (await haut(cible)) - hauteur * 0.3;
     if (reste < hauteur * 0.05) return;
     await page.mouse.wheel(0, Math.min(600, reste));
-    await poser(page, cible);
+    await poser(cible);
     if (await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2)) return;
   }
   throw new Error("La cible n'arrive jamais à l'écran.");
