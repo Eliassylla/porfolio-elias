@@ -260,7 +260,13 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     // Au clavier, on arrive aux cartes avant que la transition les montre : on va directement après elle.
     const montrer = ({ target }: FocusEvent) => {
       const bouton = target as HTMLElement;
-      if (horloge.t >= DUREE || feuille.contains(bouton) || !bouton.matches(":focus-visible")) return;
+      if (feuille.contains(bouton) || !bouton.matches(":focus-visible")) return;
+      if (horloge.t >= DUREE) {
+        // Avec le défilement adouci, une carte qui dépasse à peine passerait pour visible.
+        const { top, bottom } = bouton.getBoundingClientRect();
+        if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) requestAnimationFrame(() => centrer(bouton));
+        return;
+      }
       // Sa place une fois posé : la transition déplace encore les cartes.
       let y = bouton.offsetHeight / 2 - window.innerHeight / 2;
       for (let e: HTMLElement | null = bouton; e && e !== racine; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
