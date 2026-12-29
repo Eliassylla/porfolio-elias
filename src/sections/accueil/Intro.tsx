@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import cielTelephone from "@/assets/accueil/ciel-telephone.webp";
-import cielOrdinateur from "@/assets/accueil/ciel-ordinateur.webp";
+import bureauOrdinateur from "@/assets/accueil/bureau-ordinateur.webp";
 import { businessInfo } from "@/data/business";
 import { useBookingDialog } from "@/hooks/useBookingDialog";
 import { MOINS_D_ANIMATIONS } from "@/hooks/useMedia";
@@ -220,14 +220,15 @@ export function Intro() {
       ref={section}
       data-testid="intro"
       data-etat={immobile ? "pret" : "joue"}
-      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#2162df] px-5 pb-20 pt-24 text-center text-white md:pb-10 md:pt-24"
+      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#2162df] px-5 pb-20 pt-24 text-center text-white md:justify-start md:pb-10 md:pt-[max(6rem,13svh)]"
     >
+      {/* Sur ordinateur, le texte tient dans le ciel : le bureau reste visible dessous. */}
       <picture aria-hidden="true">
-        <source media="(min-width: 768px)" srcSet={cielOrdinateur} />
-        <img src={cielTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover" />
+        <source media="(min-width: 768px)" srcSet={bureauOrdinateur} />
+        <img src={cielTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover md:object-[50%_35%]" />
       </picture>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(22_84_214/.35)_25%,rgb(22_84_214/.45))] md:bg-[linear-gradient(rgb(22_84_214/.12)_25%,rgb(22_84_214/.45))]" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[110px] bg-linear-to-b from-papier/0 to-papier" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(22_84_214/.35)_25%,rgb(22_84_214/.45))] md:bg-[linear-gradient(rgb(16_56_176/.32)_42%,rgb(16_56_176/0)_62%)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[110px] md:h-20 bg-linear-to-b from-papier/0 to-papier" />
 
       <h1
         ref={(e) => { pieces.current[0] = e; }}
