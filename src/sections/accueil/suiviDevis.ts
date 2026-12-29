@@ -26,6 +26,8 @@ export const POSTITS: Postit[] = [
   { ecrit: ["Bernard", "c'est OK !"], papier: "#D5F2C4", nom: "Bernard", montant: "2 400 €", place: [2, 0], tel: [50, 194, 122, 122, 4], ordi: [462, 138, 124, 132, -4] },
   { ecrit: ["Dupont", "1200 € ?"], papier: "#FFE98A", nom: "Dupont", montant: "1 200 €", place: [1, 1], tel: [18, 46, 98, 108, -5], ordi: [32, 72, 124, 132, -5] },
 ];
+/** Collés, puis rangés, de gauche à droite. */
+const RANG = [4, 2, 1, 3, 0];
 const GLISSE = POSTITS.length - 1;
 const ARRIVEE: [number, number] = [2, 1];
 
@@ -47,8 +49,7 @@ export function raconterPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFu
   tl.to(q("[class^=sq-]"), { autoAlpha: 0, duration: 0.25 }, 0.2);
   POSTITS.forEach((p, i) => {
     const pose = coin(tel ? p.tel : p.ordi);
-    // De gauche à droite, comme on les colle.
-    const d = 0.35 + [4, 2, 1, 3, 0][i] * 0.14;
+    const d = 0.35 + RANG[i] * 0.14;
     gsap.set(q(`.papier-${i}`), { ...pose, svgOrigin: "0 0" });
     tl.fromTo(q(`.papier-${i}`), { y: pose.y - 26, rotation: pose.rotation - 7 }, { y: pose.y, rotation: pose.rotation, duration: 0.45, ease: "power3.out" }, d)
       .to(q(`.papier-${i}`), { autoAlpha: 1, duration: 0.18 }, d);
@@ -56,7 +57,7 @@ export function raconterPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFu
   const t = 2.9;
   tl.to(q(".tete, .colonnes"), { autoAlpha: 1, duration: 0.35 }, t + 0.25);
   POSTITS.forEach((p, i) => {
-    const d = t + i * 0.2;
+    const d = t + RANG[i] * 0.2;
     tl.to(q(`.pli-${i}`), { autoAlpha: 0, duration: 0.15 }, d)
       .to(q(`.papier-${i}`), { ...place(p.place), rotation: 0, duration: 0.7, ease: "power3.inOut" }, d)
       .to(q(`.ecrit-${i}`), { autoAlpha: 0, duration: 0.2 }, d + 0.35)
