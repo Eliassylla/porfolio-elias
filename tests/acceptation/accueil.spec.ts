@@ -70,16 +70,16 @@ async function amener(page: Page, cible: Locator) {
 
 const titreServices = (page: Page) => page.getByRole("heading", { level: 2, name: "Services" });
 
-/** Descend jusqu'à ce que la transition ait posé « Services » à sa place. */
+/** Descend jusqu'à la fin de la transition : « Services » et la première carte sont posés, la suite s'affiche. */
 async function passer(page: Page) {
-  const titre = titreServices(page);
-  await titre.waitFor({ state: "attached" });
+  const suite = service(page, SERVICES[1]);
+  await suite.waitFor({ state: "attached" });
   // Par petits gestes, en laissant le défilement adouci suivre.
-  for (let i = 0; i < 90 && (await titre.evaluate((e) => getComputedStyle(e).opacity)) !== "1"; i++) {
+  for (let i = 0; i < 90 && (await suite.evaluate((e) => getComputedStyle(e).opacity)) !== "1"; i++) {
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(300);
   }
-  await expect(titre).toHaveCSS("opacity", "1");
+  await expect(titreServices(page)).toHaveCSS("opacity", "1");
   await expect(page.getByTestId("phrases")).toBeHidden();
 }
 
