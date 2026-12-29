@@ -54,6 +54,6 @@ vite.config.ts.timestamp-*.mjs
 .passations/
 
 # Playwright
-captures/
-test-results/
-playwright-report/
+/captures/
+/test-results/
+/playwright-report/

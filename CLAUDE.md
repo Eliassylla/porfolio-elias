@@ -49,6 +49,7 @@ Ne pas changer ici la relecture au scroll ou les sections futures sans chantier 
 ## Vérifications
 
 - Commandes disponibles : `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`.
+  `npm run test:parcours` joue les parcours dans un vrai navigateur après un build ; `npm run captures` en prend les images.
   Le typage actuel couvre `src/` et `worker/`, pas explicitement le point d’entrée `api/`.
 - [Matrice de réception](docs/methode/reception-composants.md#vérifier-dans-le-site-réel) : téléphone,
   tablette, ordinateur, tailles intermédiaires, orientations pertinentes, thèmes, réduction
@@ -57,7 +58,7 @@ Ne pas changer ici la relecture au scroll ou les sections futures sans chantier 
   Une compilation ou un déploiement réussi ne prouve ni le rendu ni la création d’une réservation.
 - Avant de corriger un bug, le reproduire dans le parcours utilisateur et consigner ce constat.
   Ne pas affaiblir tests, fixtures, lint ou typage pour obtenir un résultat vert.
-- Les quatre checks GitHub sont définis dans `.github/workflows/quality.yml` ; lire
+- Les cinq checks GitHub (Tests, Typage, Lint, Compilation, Parcours) sont définis dans `.github/workflows/quality.yml` ; lire
   [leur fonctionnement](docs/methode/checks-github.md). Les runs et protections réellement
   vérifiés sont consignés dans `specs/009-checks-github/verification.md` ; leur configuration
   dans GitHub et Vercel ne se déduit pas de la présence du workflow.
@@ -67,9 +68,11 @@ Ne pas changer ici la relecture au scroll ou les sections futures sans chantier 
 - Contenu, labels et erreurs en français ; Cal.com custom sans iframe.
 - Landing : ne pas monter `FeaturedProjectsSection` ou `NewsletterSection` avant leur contenu réel.
   Si la navigation Projets est réactivée, son libellé est « Mes projets ».
-- Thème clair par défaut, détection système désactivée ; conserver la variante dark de Tailwind.
+- Thème clair seul (`forcedTheme`) et bouton caché tant que le sombre n’est pas dessiné ; conserver la variante dark de Tailwind.
 - Avant toute modification GSAP, lire `.claude/skills/gsap-doc/SKILL.md` puis ses références utiles.
-  Conserver le scroll déterministe du Hero, ses recalculs et son nettoyage SplitText.
+  L’ancien Hero n’est plus affiché ; si on le remonte, garder son scroll déterministe, ses recalculs et son nettoyage SplitText.
+- Nouvel accueil (`src/sections/accueil/`) : il suit les images de `specs/015-nouvel-accueil/images/`. Ne pas changer le dessin sans Elias.
+  Le scroll n’est jamais retenu sur téléphone ; chaque scène a sa dernière image quand les animations sont réduites.
 - Les courbes communes avec le Studio doivent rester équivalentes pour les paramètres partagés.
   Les fichiers JS et TypeScript ne sont pas identiques ; l’utilitaire de préfixage SVG est local.
 - Remplacer avant de supprimer ; préserver les travaux existants et les fichiers personnels non suivis.
