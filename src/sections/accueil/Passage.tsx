@@ -185,8 +185,13 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
       const d = fait * longueur();
       if (ordinateur) peindre(mots.current!, 0.6 + (FIN + 0.3) * borne(d / (ECRITURE - 150)), uneLigne);
       const debut = ordinateur ? ECRITURE : longueur() * 0.14;
-      const vise = borne((d - debut) / (longueur() * 0.94 - debut)) * DUREE;
-      gsap.to(horloge, { t: vise, duration: fait === 1 ? 0.12 : 0.3, ease: "power2.out", overwrite: true, onUpdate: poser });
+      // Elle finit un peu avant que la page reparte, pour qu'on voie Services posé.
+      const vise = borne((d - debut) / (longueur() * (ordinateur ? 0.92 : 0.86) - debut)) * DUREE;
+      if (ordinateur) {
+        // Le scroll y est déjà adouci (ScrollSmoother).
+        horloge.t = vise;
+        poser();
+      } else gsap.to(horloge, { t: vise, duration: fait === 1 ? 0.1 : 0.22, ease: "power2.out", overwrite: true, onUpdate: poser });
     };
 
     ScrollTrigger.create({

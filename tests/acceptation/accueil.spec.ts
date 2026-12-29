@@ -44,9 +44,9 @@ const poser = (cible: Locator) =>
         let vues = 0;
         const image = () => {
           const y = el.getBoundingClientRect().top;
-          calmes = Math.abs(y - avant) < 0.3 ? calmes + 1 : 0;
+          calmes = y === avant ? calmes + 1 : 0;
           avant = y;
-          if (calmes >= 20 || ++vues > 600) fini();
+          if (calmes >= 20 || ++vues > 900) fini();
           else requestAnimationFrame(image);
         };
         requestAnimationFrame(image);
@@ -74,9 +74,10 @@ const titreServices = (page: Page) => page.getByRole("heading", { level: 2, name
 async function passer(page: Page) {
   const titre = titreServices(page);
   await titre.waitFor({ state: "attached" });
-  for (let i = 0; i < 120 && (await titre.evaluate((e) => getComputedStyle(e).opacity)) !== "1"; i++) {
-    await page.mouse.wheel(0, 80);
-    await page.waitForTimeout(120);
+  // Par petits gestes, en laissant le défilement adouci suivre.
+  for (let i = 0; i < 90 && (await titre.evaluate((e) => getComputedStyle(e).opacity)) !== "1"; i++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(300);
   }
   await expect(titre).toHaveCSS("opacity", "1");
   await expect(page.getByTestId("phrases")).toBeHidden();
@@ -132,9 +133,9 @@ test("3 et 4 bis. Le scroll fait avancer la transition, dans les deux sens", asy
   const phrases = page.getByTestId("phrases");
   const decoupe = () => phrases.evaluate((e) => (e as HTMLElement).style.clipPath);
   await phrases.waitFor({ state: "attached" });
-  for (let i = 0; i < 120 && !(await decoupe()).startsWith("path"); i++) {
-    await page.mouse.wheel(0, 60);
-    await page.waitForTimeout(150);
+  for (let i = 0; i < 90 && !(await decoupe()).startsWith("path"); i++) {
+    await page.mouse.wheel(0, 90);
+    await page.waitForTimeout(350);
   }
   // Quand le visiteur s'arrête, les carrés s'arrêtent aussi.
   await page.waitForTimeout(2_500);
@@ -155,10 +156,11 @@ test("3 et 4 bis. Le scroll fait avancer la transition, dans les deux sens", asy
 
 test("5. Chaque service se joue à son arrivée et finit sur l'image validée", async ({ page }) => {
   await ouvrir(page);
-  for (const [nom, fin] of [["Automatisation", "Équipe prévenue"], ["Application sur mesure", "Relancé"]]) {
+  const cartes = [["Automatisation", "Équipe prévenue"], ["Application sur mesure", "Relancé"]];
+  for (const [nom] of cartes) await expect(service(page, nom)).toHaveAttribute("data-etat", "attente");
+  await passer(page);
+  for (const [nom, fin] of cartes) {
     const carte = service(page, nom);
-    await expect(carte).toHaveAttribute("data-etat", "attente");
-    if (nom === "Automatisation") await passer(page);
     await amener(page, carte);
     await expect(carte).toHaveAttribute("data-etat", "fini", { timeout: 12_000 });
     await expect(carte.getByText(fin, { exact: true })).toBeVisible();

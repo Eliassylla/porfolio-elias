@@ -52,7 +52,7 @@ function blocsClient(i: number, tel: boolean): Bloc[] {
   return [[40, y - 18, 36, 36, 18], [94, y - 7, 92, 15, 7.5], [400, y - 6, 62, 13, 6.5], [720 - l, y - 14, l, 28, 14]];
 }
 
-export function Application({ tel, immobile }: { tel: boolean; immobile: boolean }) {
+export function Application({ tel, immobile, retenue }: { tel: boolean; immobile: boolean; retenue: boolean }) {
   const id = useId().replace(/:/g, "");
   const m = tel ? TEL : ORDI;
 
@@ -91,7 +91,7 @@ export function Application({ tel, immobile }: { tel: boolean; immobile: boolean
       .to(q(".a-relancer"), { autoAlpha: 0, duration: 0.2 }, 5.55)
       .to(q(".relance"), { autoAlpha: 1, duration: 0.2 }, 5.55)
       .to({}, { duration: 0.2 });
-  }, { immobile, variante: tel ? "telephone" : "ordinateur" });
+  }, { immobile, retenue, variante: tel ? "telephone" : "ordinateur" });
 
   const corpsPastille = tel ? 14 : 15;
   const droite = tel ? 328 : 720;

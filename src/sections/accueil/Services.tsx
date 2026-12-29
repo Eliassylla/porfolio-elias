@@ -19,7 +19,7 @@ function Service({ id, nom, phrase, scene = true, children }: { id: string; nom:
   );
 }
 
-/** `retenue` : la première carte attend la fin de la transition pour se jouer. */
+/** `retenue` : les cartes attendent la fin de la transition pour se jouer. */
 export function Services({ retenue = false }: { retenue?: boolean }) {
   const tel = !useMedia(ORDINATEUR);
   const immobile = useMedia(MOINS_D_ANIMATIONS);
@@ -33,7 +33,7 @@ export function Services({ retenue = false }: { retenue?: boolean }) {
             <Automatisation key={tel ? "t" : "o"} tel={tel} immobile={immobile} retenue={retenue} />
           </Service>
           <Service id="service-application" {...application}>
-            <Application key={tel ? "t" : "o"} tel={tel} immobile={immobile} />
+            <Application key={tel ? "t" : "o"} tel={tel} immobile={immobile} retenue={retenue} />
           </Service>
           <Service id="service-video" {...video} scene={false}>
             <Video immobile={immobile} />
