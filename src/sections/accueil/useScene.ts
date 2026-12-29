@@ -4,7 +4,7 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
-type Dessiner = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, debut: number) => void;
+type Dessiner = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, debut: number, exemple: number) => void;
 
 /** Le temps de lire le résultat avant que la carte ne se recharge. */
 const LECTURE = 2.4;
@@ -47,9 +47,9 @@ export function useScene(raconter: Dessiner, vider: Dessiner, { immobile, exempl
       }
       const q = gsap.utils.selector(carte);
       const tl = gsap.timeline({ paused: true, onStart: () => { service.dataset.etat = "joue"; } });
-      raconter(tl, q, 0);
+      raconter(tl, q, 0, exemple);
       tl.call(() => { service.dataset.etat = "fini"; }, [], tl.duration());
-      vider(tl, q, tl.duration() + LECTURE);
+      vider(tl, q, tl.duration() + LECTURE, exemple);
       tl.call(() => setExemple((i) => (i + 1) % exemples), [], tl.duration());
       scene.current = tl;
       regler();

@@ -43,7 +43,7 @@ test("La carte Automatisation arrive après son texte et attend d'être entière
   });
 });
 
-for (const [nom, second] of [["Automatisation", "Fiche créée"], ["Application sur mesure", "Chantiers"]]) {
+for (const [nom, second] of [["Automatisation", "Fiche créée"], ["Application sur mesure", "Signé"]]) {
   test(`${nom} : les exemples s'enchaînent, et un toucher les arrête`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto("/");
