@@ -344,8 +344,8 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       const { x, y, L, H, F } = m;
       const cote = Math.max(L, F);
       gsap.set(film, oui
-        ? { left: -x, top: -y, right: "auto", bottom: "auto", width: L, height: F, borderRadius: 0 }
-        : { clearProps: "left,top,right,bottom,width,height,borderRadius,clipPath" });
+        ? { left: -x, top: -y, right: "auto", bottom: "auto", width: L, height: F, borderRadius: 0, backgroundColor: "transparent" }
+        : { clearProps: "left,top,right,bottom,width,height,borderRadius,backgroundColor,clipPath" });
       gsap.set(video, oui
         ? { position: "absolute", left: (L - cote) / 2, top: (F - cote) / 2, width: cote, height: cote, maxWidth: "none", willChange: "transform" }
         : { clearProps: "all" });
@@ -363,7 +363,7 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         const [haut, droite, bas, gauche] = [y * reste, (L - x - l) * reste, (F - y - h) * reste, x * reste];
         film.style.clipPath = `inset(${haut}px ${droite}px ${bas}px ${gauche}px round ${rayon * reste}px)`;
         // La vidéo est carrée : elle couvre toujours la découpe, au même cadrage que dans la carte.
-        const cote = Math.max(L, F), carree = Math.max(l, h);
+        const cote = Math.max(L, F), carree = Math.max(l, h) + 2;
         const echelle = ((carree + (cote - carree) * k) / cote) * (1 + 0.08 * clair);
         video.style.transform = `translate3d(${(gauche - droite) / 2}px, ${(haut - bas) / 2}px, 0) scale(${echelle})`;
         video.style.filter = clair > 0 && clair < 1 ? `blur(${(14 * clair).toFixed(1)}px)` : "";
