@@ -53,6 +53,14 @@ s'arrête, et la feuille claire couvre tout l'écran. Aucun texte coupé ni supe
 ordinateur, la barre blanche se confond avec les cartes blanches qui passent dessous. Safari sur
 iPhone n'a pas été vu.
 
+## Ordre d'arrivée dans Services (2026-12-29)
+
+Sur le retour d'Elias (« l'animation du cadran automatisation se déclenche trop tôt ») : « Services »,
+puis Automatisation et sa phrase, puis la carte en squelette, qui se joue une fois entière à l'écran.
+Vu dans l'aperçu en 500 x 800 et 1440 x 800, et tenu par `tests/complements/ordre-services.spec.ts`.
+Le geste des tests va maintenant jusqu'à la fin de la transition, plus longue ; aucune vérification
+n'a changé. Parcours sur 00a0755 : 40 sur 40, deux fois.
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre
