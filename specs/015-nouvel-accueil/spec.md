@@ -25,8 +25,8 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 ## Règles appliquées
 
 - Contenu en français, « vous », sans « je ». Rien d'inventé.
-- Chaque animation de service se joue quand sa carte arrive à l'écran, puis reste sur sa dernière image. La vidéo tourne en boucle.
-- Avec la réduction des animations activée, chaque scène montre directement sa dernière image et la vidéo ne démarre pas seule.
+- Chaque animation de service se joue quand sa carte est entière à l'écran, puis enchaîne ses exemples (décision 9). La vidéo tourne en boucle.
+- Avec la réduction des animations activée, chaque scène montre directement la dernière image de son premier exemple, et la vidéo une image fixe, sans démarrer seule.
 - La police Inter, celle des images validées, est servie par le site lui-même.
 
 ## Décisions d'Elias (2026-12-29)
@@ -57,7 +57,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 
 - La vidéo est carrée : sur ordinateur, elle est coupée en haut et en bas, en attendant une version large.
 - La barre se construit d'après son image, qui n'avait pas encore été validée à part.
-- Un seul exemple par service dans ce chantier.
+- Prévu avec un seul exemple par service, puis étendu à trois par Elias après l'aperçu.
 
 ## Scénarios
 
@@ -104,4 +104,4 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 
 ## Hors de ce chantier
 
-Page Projets, Tâches répétitives, Méthode, chat de réservation, mentions légales, second exemple par service, démo de vidéo de lancement, suppression du code des anciennes sections.
+Page Projets, Tâches répétitives, Méthode, chat de réservation, mentions légales, démo de vidéo de lancement, suppression du code des anciennes sections.

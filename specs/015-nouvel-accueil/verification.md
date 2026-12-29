@@ -42,15 +42,15 @@ pas pu les télécharger ni ouvrir l'aperçu Vercel (connexion réservée à Eli
 ## Adaptations hors des dessins
 
 - Carte de présentation limitée à 704 px de haut sur les grands écrans, pour éviter un grand vide.
-- Une carte de service démarre quand sa moitié est visible, pour qu'on voie le début.
+- Une carte de service attend d'être entière à l'écran pour se jouer.
 - Un téléphone couché garde un scroll libre.
 
 ## Regard sur l'aperçu (2026-12-29)
 
 Aperçu ouvert dans un navigateur avec le lien de partage d'Elias, en 500 x 900 et 1440 x 900, de
 haut en bas. La transition avance et recule avec le scroll, reste immobile quand le scroll
-s'arrête, et la feuille claire couvre tout l'écran. Aucun texte coupé ni superposé. À revoir : sur
-ordinateur, la barre blanche se confond avec les cartes blanches qui passent dessous. Safari sur
+s'arrête, et la feuille claire couvre tout l'écran. Aucun texte coupé ni superposé. La barre
+blanche se confondait avec les cartes blanches sur ordinateur : une ombre la détache depuis. Safari sur
 iPhone n'a pas été vu.
 
 ## Ordre d'arrivée dans Services (2026-12-29)
@@ -104,8 +104,22 @@ bas, vidéo et retour en haut qui ignoraient la réduction des animations, job �
 bloquait, commentaires faux et fichier orphelin. Les trois premiers ont un test dans
 `tests/complements/`.
 
+## Seconde relecture (90f8618)
+
+Un relecteur neuf a relu tout ce qui a changé depuis la première : rien de bloquant. Corrigés :
+
+- fenêtre d'ordinateur rétrécie sous 768 px : la page n'était plus retenue pendant la transition ;
+- au clavier, le focus arrivait sur des cartes encore cachées par les phrases ;
+- texte de l'introduction trop peu lisible sur un téléphone très bas (contraste recalculé sur
+  l'image : 5 ou plus à 375 x 553 et 360 x 560 ; 4,2 sur la dernière ligne à 320 x 480) ;
+- téléphone qu'on tourne : la page garde le service qu'on regardait ;
+- caches de TypeScript retirés de Git, règle de `CLAUDE.md` et spec remises d'accord avec le site.
+
+Les trois changements de taille et de clavier, et le retour au premier exemple, ont un test dans
+`tests/complements/`. Gardé tel quel : l'image fixe de la vidéo montre le dock, plus parlant que
+la dernière image du film.
+
 À décider par Elias :
 
-- sur téléphone, le texte de l'introduction passe sur des nuages clairs, avec un contraste estimé
-  trop faible par endroits (non mesuré à l'écran) ;
+- le bouton pause des cartes est invisible (toucher la carte) : rien ne le signale à l'œil ;
 - la réservation dit encore « audit » (hors de ce chantier).

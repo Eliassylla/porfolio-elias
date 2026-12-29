@@ -43,7 +43,7 @@ export function useScene(raconter: Dessiner, vider: Dessiner, { immobile, exempl
     const e = etat.current;
     if (!e.lancee && e.entiere && !e.retenue) e.lancee = true;
     scene.current?.paused(!(e.lancee && e.visible && e.voulue));
-    reflet.current?.paused(!(e.visible && e.voulue));
+    reflet.current?.paused(!(e.visible && e.voulue && !e.retenue));
   };
 
   useGSAP(

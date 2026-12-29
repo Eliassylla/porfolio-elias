@@ -1,7 +1,7 @@
 # Plan : nouvel accueil (à partir de spec.md du 2026-12-29)
 
 Chantier : https://github.com/Eliassylla/porfolio-elias/issues/15 · Branche : `chantier-15-accueil`
-Statut : validé le 2026-12-29
+Statut : validé le 2026-12-29. Les demandes d'Elias après l'aperçu (transition retenue sur téléphone, vidéo entière, exemples en boucle) sont dans les décisions 4 à 13 de la spec, qui font foi.
 
 ## Fichiers qui changent
 

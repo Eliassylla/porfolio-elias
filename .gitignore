@@ -57,3 +57,6 @@ vite.config.ts.timestamp-*.mjs
 /captures/
 /test-results/
 /playwright-report/
+
+# Cache de TypeScript
+*.tsbuildinfo

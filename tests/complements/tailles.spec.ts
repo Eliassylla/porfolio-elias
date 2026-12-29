@@ -24,7 +24,53 @@ test("La fenêtre change de taille au milieu des phrases", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: TITRE })).toBeAttached();
     await expect(page.locator(".pin-spacer")).toHaveCount(width >= 768 ? 1 : 0);
   }
+  // La fenêtre est restée étroite : la page est retenue comme sur un téléphone.
+  const haut = () => page.getByTestId("phrases").evaluate((e) => Math.round(e.getBoundingClientRect().top));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  for (let i = 0; i < 40 && (await haut()) > 0; i++) {
+    await page.mouse.wheel(0, 60);
+    await page.waitForTimeout(80);
+  }
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(200);
+    expect(await haut()).toBe(0);
+  }
   expect(erreurs).toEqual([]);
+});
+
+test("Au clavier, la carte qui reçoit le focus est montrée", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(4_000);
+  await page.getByRole("main").getByRole("button", { name: "Réserver un appel" }).focus();
+  for (const nom of ["Automatisation", "Application sur mesure"]) {
+    await page.keyboard.press("Tab");
+    const bouton = page.getByRole("button", { name: `Mettre l'animation ${nom} en pause` });
+    await expect(bouton).toBeFocused();
+    await expect(bouton).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByTestId("phrases")).toBeHidden();
+  }
+});
+
+test("Un téléphone qu'on tourne garde le service qu'on regardait", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/");
+  const video = page.getByRole("region", { name: "Vidéo de lancement" });
+  await video.waitFor({ state: "attached" });
+  const milieu = () => video.evaluate((e) => {
+    const { top, bottom } = e.getBoundingClientRect();
+    return top < window.innerHeight / 2 && bottom > window.innerHeight / 2;
+  });
+  for (let i = 0; i < 100 && !(await milieu()); i++) {
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(80);
+  }
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect.poll(milieu).toBe(true);
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect.poll(milieu).toBe(true);
 });
 
 test("Le visiteur réduit les animations pendant la visite", async ({ page }) => {
@@ -35,7 +81,8 @@ test("Le visiteur réduit les animations pendant la visite", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForTimeout(500);
   await expect(page.locator(".pin-spacer")).toHaveCount(0);
-  await expect(page.getByText("Plus de temps pour vos clients.")).toBeAttached();
+  await expect(page.getByTestId("phrases").getByText("Plus de temps pour vos clients.")).toBeVisible();
+  await expect(page.getByTestId("phrases").locator(".sr-only")).toHaveCount(0);
   for (const nom of ["Automatisation", "Application sur mesure"]) {
     await expect(page.getByRole("region", { name: nom, exact: true })).toHaveAttribute("data-etat", "fini");
   }

@@ -64,3 +64,23 @@ for (const [nom, second] of [["Automatisation", "Fiche créée"], ["Application 
     await expect.poll(dessin).not.toBe(arrete);
   });
 }
+
+test("Après le troisième exemple, chaque carte revient au premier", async ({ page }) => {
+  test.setTimeout(120_000);
+  test.skip(page.viewportSize()?.width !== 820, "les deux cartes tiennent ensemble sur la tablette");
+  await page.goto("/");
+  const carte = (nom: string) => page.getByRole("region", { name: nom, exact: true });
+  await carte("Application sur mesure").waitFor({ state: "attached" });
+  for (let i = 0; i < 140 && (await carte("Application sur mesure").getAttribute("data-etat")) === "attente"; i++) {
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(250);
+  }
+  const tours = [
+    ["Automatisation", "Reçu envoyé", "Retards trouvés"],
+    ["Application sur mesure", "11 h", "suivi-clients-final-v3"],
+  ];
+  await Promise.all(tours.map(async ([nom, dernier, premier]) => {
+    await expect(carte(nom).getByText(dernier, { exact: true })).toBeVisible({ timeout: 40_000 });
+    await expect(carte(nom).getByText(premier, { exact: true })).toBeVisible({ timeout: 25_000 });
+  }));
+});

@@ -222,12 +222,12 @@ export function Intro() {
       data-etat={immobile ? "pret" : "joue"}
       className="relative flex min-h-svh flex-col items-center overflow-hidden bg-[#2162df] px-5 pb-10 pt-[max(5.25rem,13svh)] text-center text-white md:pt-[max(6rem,13svh)]"
     >
-      {/* Le texte tient dans le ciel : le bureau reste visible dessous. */}
+      {/* Le texte tient dans le ciel : le bureau reste visible dessous. Sur un écran bas, le ciel et son voile passent d'abord. */}
       <picture aria-hidden="true">
         <source media="(min-width: 768px)" srcSet={bureauOrdinateur} />
-        <img src={bureauTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_85%] md:object-[50%_35%]" />
+        <img src={bureauTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_85%] max-md:[@media(max-height:620px)]:object-[50%_50%] md:object-[50%_35%]" />
       </picture>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(16_56_176/.55)_54%,rgb(16_56_176/0)_70%)] md:bg-[linear-gradient(rgb(16_56_176/.42)_42%,rgb(16_56_176/0)_62%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(16_56_176/.55)_max(54%,24rem),rgb(16_56_176/0)_max(70%,30rem))] md:bg-[linear-gradient(rgb(16_56_176/.42)_max(42%,18rem),rgb(16_56_176/0)_max(62%,27rem))]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 md:h-20 bg-linear-to-b from-papier/0 to-papier" />
 
       <h1

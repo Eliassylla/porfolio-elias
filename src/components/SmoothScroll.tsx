@@ -3,6 +3,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
+import { MOINS_D_ANIMATIONS, ORDINATEUR, useMedia } from "@/hooks/useMedia";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -15,12 +16,12 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
   const contentRef = useRef<HTMLDivElement>(null);
 
   // ScrollSmoother dégrade le scroll tactile (normalizeScroll = bug iOS connu) :
-  // on l'active uniquement sur desktop. Sur mobile, on garde le scroll natif,
-  // déjà fluide — d'où le rendu en Fragment sans le wrapper fixed/overflow-hidden.
-  const enableSmooth =
-    typeof window !== "undefined" &&
-    window.matchMedia("(min-width: 769px)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // on l'active uniquement sur desktop, et il s'arrête si la fenêtre devient étroite.
+  // Les deux blocs restent dans la page pour ne pas la remonter ; c'est GSAP qui pose
+  // et retire leur style (wrapper fixe).
+  const ordinateur = useMedia(ORDINATEUR);
+  const immobile = useMedia(MOINS_D_ANIMATIONS);
+  const enableSmooth = ordinateur && !immobile;
 
   useGSAP(() => {
     if (!enableSmooth) return;
@@ -40,14 +41,10 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       window.cancelAnimationFrame(refreshFrame);
       smoother.kill();
     };
-  }, { scope: wrapperRef, dependencies: [enableSmooth] });
-
-  if (!enableSmooth) {
-    return <>{children}</>;
-  }
+  }, { scope: wrapperRef, dependencies: [enableSmooth], revertOnUpdate: true });
 
   return (
-    <div ref={wrapperRef} id="smooth-wrapper" style={{ overflow: "hidden", position: "fixed", width: "100%", height: "100%", top: 0, left: 0 }}>
+    <div ref={wrapperRef} id="smooth-wrapper">
       <div ref={contentRef} id="smooth-content">
         {children}
       </div>
