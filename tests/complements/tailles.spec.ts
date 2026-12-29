@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 
 // Défauts trouvés à la relecture du chantier 15 : la page doit survivre à un changement de
 // taille ou de réglage pendant qu'elle est ouverte.
@@ -22,7 +22,7 @@ test("La fenêtre change de taille au milieu des phrases", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
     await expect(page.getByRole("heading", { level: 1, name: TITRE })).toBeAttached();
-    await expect(page.locator(".pin-spacer")).toHaveCount(width >= 768 ? 1 : 0);
+    await expect(page.locator(".pin-spacer")).toHaveCount(width >= 768 ? 2 : 0);
   }
   // La fenêtre est restée étroite : la page est retenue comme sur un téléphone.
   const haut = () => page.getByTestId("phrases").evaluate((e) => Math.round(e.getBoundingClientRect().top));
@@ -51,6 +51,13 @@ test("Au clavier, la carte qui reçoit le focus est montrée", async ({ page }) 
     await expect(page.getByTestId("phrases")).toBeHidden();
     await expect(page.getByRole("region", { name: nom, exact: true })).not.toHaveAttribute("data-etat", "attente");
   }
+  // Le bouton de la vidéo aussi, avant que sa carte ne commence à grandir.
+  await page.keyboard.press("Tab");
+  const video = page.getByRole("region", { name: "Vidéo de lancement" }).getByRole("button");
+  await expect(video).toBeFocused();
+  await expect(video).toBeInViewport({ ratio: 0.9 });
+  await page.waitForTimeout(1_500);
+  expect(Number(await video.evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
 });
 
 test("Un téléphone qu'on tourne garde le service qu'on regardait", async ({ page }) => {
@@ -73,6 +80,49 @@ test("Un téléphone qu'on tourne garde le service qu'on regardait", async ({ pa
   await page.setViewportSize({ width: 390, height: 700 });
   await expect.poll(milieu).toBe(true);
 });
+
+const dessins = (page: Page) =>
+  page.getByRole("region", { name: "Méthode" }).locator(".dessin").evaluateAll((l) => l.map((e) => Number(getComputedStyle(e).opacity)));
+
+test("Un téléphone qu'on tourne reste sur Méthode", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/");
+  const methode = page.getByRole("region", { name: "Méthode" });
+  await methode.waitFor({ state: "attached" });
+  for (let i = 0; i < 80 && (await dessins(page))[2] < 1; i++) {
+    await page.mouse.wheel(0, 250);
+    await page.waitForTimeout(150);
+  }
+  const milieu = () => methode.evaluate((e) => {
+    const { top, bottom } = e.getBoundingClientRect();
+    return top < innerHeight / 2 && bottom > innerHeight / 2 && getComputedStyle(e).opacity === "1";
+  });
+  expect(await milieu()).toBe(true);
+  for (const [width, height] of [[740, 360], [390, 700]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(800);
+    await expect.poll(milieu).toBe(true);
+    await expect.poll(async () => (await dessins(page))[0]).toBe(1);
+  }
+});
+
+// La barre d'adresse se replie pendant la visite : l'écran grandit, la largeur ne change pas.
+for (const [nom, width, avant, apres] of [["debout", 390, 664, 745], ["couché", 844, 340, 390]] as const) {
+  test(`Barre d'adresse repliée, téléphone ${nom} : les cinq étapes arrivent`, async ({ browser }) => {
+    const contexte = await browser.newContext({ ...devices["Pixel 7"], viewport: { width, height: avant } });
+    const page = await contexte.newPage();
+    await page.goto("/");
+    await page.getByRole("region", { name: "Méthode" }).waitFor({ state: "attached" });
+    await page.waitForTimeout(1_000);
+    await page.setViewportSize({ width, height: apres });
+    for (let i = 0; i < 90 && (await dessins(page)).some((o) => o < 1); i++) {
+      await page.mouse.wheel(0, 300);
+      await page.waitForTimeout(150);
+    }
+    expect(await dessins(page)).toEqual([1, 1, 1, 1, 1]);
+    await contexte.close();
+  });
+}
 
 test("Le visiteur réduit les animations pendant la visite", async ({ page }) => {
   const erreurs: string[] = [];

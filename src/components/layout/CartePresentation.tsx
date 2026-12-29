@@ -32,9 +32,9 @@ export function CartePresentation({ ouverte, onOuverte, origine }: Props) {
             <img
               src={portrait}
               alt=""
-              width={936}
-              height={720}
-              className="min-h-32 w-full flex-[0_1_auto] object-cover object-[50%_30%]"
+              width={920}
+              height={960}
+              className="min-h-32 w-full flex-[0_1_auto] object-cover object-[50%_14%]"
             />
             <div className="flex shrink-0 grow flex-col px-[18px] pb-[18px] pt-[22px] md:px-[26px] md:pb-[26px]">
               <Dialog.Title className="font-titre text-[2.375rem] font-semibold leading-none tracking-[-0.034em]">
