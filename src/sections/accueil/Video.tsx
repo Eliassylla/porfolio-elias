@@ -15,6 +15,7 @@ export function Video({ immobile }: { immobile: boolean }) {
   useEffect(() => {
     const element = video.current!;
     voulue.current = !immobile;
+    if (immobile) element.pause();
     const lire = () => element.play().catch(() => undefined); // refusée par l'appareil : le bouton reste
     const approche = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !immobile) element.preload = "auto";

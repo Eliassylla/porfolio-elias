@@ -71,8 +71,11 @@ jobs:
       - name: Jouer les parcours
         run: npm run test:parcours
 
+  # Pas un contrôle : des images de la page à regarder. Un échec ici ne bloque rien.
   captures:
     name: Captures
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:

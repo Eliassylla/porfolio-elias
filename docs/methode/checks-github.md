@@ -1,6 +1,6 @@
 # Vérifications GitHub et mise en ligne Vercel
 
-Le workflow [Qualité](../../.github/workflows/quality.yml) définit quatre résultats :
+Le workflow [Qualité](../../.github/workflows/quality.yml) définit cinq résultats :
 
 | Check | Commande |
 |---|---|
@@ -8,13 +8,17 @@ Le workflow [Qualité](../../.github/workflows/quality.yml) définit quatre rés
 | Typage | `npm run typecheck` |
 | Lint | `npm run lint` |
 | Compilation | `npm run build` |
+| Parcours | `npm run test:parcours`, dans un vrai navigateur, sur téléphone, tablette et ordinateur |
 
 Il se lance sur les pushes, les PR et manuellement. Les noms sont stables pour les
 protections GitHub et l'import Vercel. Chaque job installe les dépendances verrouillées
-et reste indépendant des autres. Réserver les quatre noms à ce workflow pour éviter
+et reste indépendant des autres. Réserver ces noms à ce workflow pour éviter
 les collisions avec de futurs checks. Les journaux GitHub permettent de voir ce qui échoue.
 Un fichier de workflow présent ne prouve pas qu'un run distant a réussi ; l'état réel
 de mise en place et les preuves sont dans le [chantier #9](../../specs/009-checks-github/verification.md).
+
+Sur les PR, un job « Captures » range aussi des images de la page pour sept jours. Il ne bloque rien.
+« Parcours » n'est pas encore obligatoire avant fusion : cette protection se règle dans GitHub, par Elias.
 
 Les contrôles locaux restent utiles avant l'envoi. Aucun check n'exige de secret Cal.com
 ou Vercel. Ne pas ajouter de vraie réservation ou notification à ces tests.

@@ -39,7 +39,7 @@ Rédigée le 2026-12-28 d'après `CLAUDE.md` et `docs/methode/` du dépôt.
 ## Preuves propres au projet
 
 - Commandes : `npm test`, `npm run typecheck`, `npm run build`, `npm run lint`.
-- Quatre contrôles GitHub dans `.github/workflows/quality.yml`.
+- Cinq contrôles GitHub (Tests, Typage, Lint, Compilation, Parcours) dans `.github/workflows/quality.yml`.
 - Hébergement Vercel : aperçu à chaque branche poussée, production à la fusion dans `main`.
 
 ## Évaluations

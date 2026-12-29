@@ -5,7 +5,7 @@ export const businessInfo = {
   heroDescription:
     'Factures oubliées, devis sans suite, informations dispersées… Chaque semaine, votre activité perd du temps sur des tâches qui devraient être cadrées. Je transforme ces points de friction en systèmes clairs, suivis et utilisables.',
   heroCta: 'Demander un audit',
-  // Nouvel accueil (chantier 15). Les autres textes de ce fichier servent aux pages non affichées.
+  // Textes du nouvel accueil (chantier 15).
   accueil: {
     titre: 'Automatisez ce qui vous ralentit.',
     texte:

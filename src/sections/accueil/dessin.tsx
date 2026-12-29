@@ -74,7 +74,7 @@ export function Curseur({ x = 0, y = 0, echelle = 0.8 }: { x?: number; y?: numbe
 
 export type Bloc = [x: number, y: number, l: number, h: number, r: number];
 
-/** Dégradé d'un squelette ; sa lueur glisse grâce à `animerLueur`. */
+/** Dégradé d'un squelette ; sa lueur glisse dans `useScene`. */
 export function Lueur({ id, largeur }: { id: string; largeur: number }) {
   return (
     <linearGradient id={id} className="lueur" gradientUnits="userSpaceOnUse" x1={largeur * 0.36} x2={largeur * 0.84} y1="0" y2="0">

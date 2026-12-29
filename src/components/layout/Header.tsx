@@ -4,6 +4,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import portrait from '@/assets/accueil/portrait.webp';
 import { CartePresentation } from './CartePresentation';
 import { ICONES } from '@/sections/accueil/traces';
+import { MOINS_D_ANIMATIONS } from '@/hooks/useMedia';
 import { cn } from '@/lib/utils';
 
 // « Projets » s'ajoute ici le jour où la page existe (specs/015-nouvel-accueil, décision 1).
@@ -34,7 +35,7 @@ export function Header() {
     event.preventDefault();
     const doux = ScrollSmoother.get();
     if (doux) doux.scrollTo(0, true);
-    else window.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: window.matchMedia(MOINS_D_ANIMATIONS).matches ? 'auto' : 'smooth' });
   };
 
   const ouvrir = (event: MouseEvent<HTMLButtonElement>) => {
