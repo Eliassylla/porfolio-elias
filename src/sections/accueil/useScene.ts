@@ -7,7 +7,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
  * Une carte de service : son dessin est posé sur sa dernière image, `monter` la ramène au
- * début puis la rejoue. Elle démarre quand elle arrive à l'écran et reste sur sa fin.
+ * début puis la rejoue. Elle démarre quand sa moitié est à l'écran, pour qu'on voie son début,
+ * et reste sur sa fin.
  * Avec moins d'animations, on garde la dernière image.
  */
 export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void, options: { immobile: boolean; variante: string }) {
@@ -43,7 +44,7 @@ export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.Selector
         tl.progress(1);
         return;
       }
-      ScrollTrigger.create({ trigger: racine, start: "top 72%", once: true, onEnter: () => tl.play() });
+      ScrollTrigger.create({ trigger: racine, start: "center 78%", once: true, onEnter: () => tl.play() });
     },
     { scope: carte, dependencies: [immobile, variante], revertOnUpdate: true },
   );
