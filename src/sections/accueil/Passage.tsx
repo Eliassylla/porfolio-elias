@@ -9,6 +9,7 @@ import { LISSE, SORTIE, borne } from "./courbes";
 import { DEBUT, FIN, RETOUR } from "./ecriture";
 import { peindre } from "./peindre";
 import { Mots, PhrasesImmobiles } from "./Phrases";
+import { Methode } from "./Methode";
 import { Services } from "./Services";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -25,6 +26,9 @@ const COULEURS = ["#1563FF", "#FFFFFF", "#A9C3FF"];
 /** Sur ordinateur, le scroll écrit les phrases sur cette distance, puis il fait avancer la transition. */
 const ECRITURE = 1300;
 const RETENUE = 1800;
+
+/** La seconde transition : la carte vidéo grandit, s'éclaircit et devient Méthode. Distance sur ordinateur. */
+const AGRANDIE = 1500;
 
 type Mode = "immobile" | "ordinateur" | "telephone" | "libre";
 
@@ -79,7 +83,7 @@ export function Passage() {
   const mode: Mode = immobile ? "immobile" : grand ? "ordinateur" : debout ? "telephone" : "libre";
   const posee = useMemePlace(mode);
 
-  if (mode === "immobile") return <><PhrasesImmobiles /><Services /></>;
+  if (mode === "immobile") return <><PhrasesImmobiles /><Services /><Methode immobile /></>;
   if (mode === "libre") return <PhrasesLibres key={String(uneLigne)} uneLigne={uneLigne} />;
   return <PassageRetenu key={mode} ordinateur={mode === "ordinateur"} uneLigne={uneLigne} posee={posee} />;
 }
@@ -150,6 +154,7 @@ function PhrasesLibres({ uneLigne }: { uneLigne: boolean }) {
         {bouton}
       </section>
       <Services />
+      <Methode />
     </>
   );
 }
@@ -160,7 +165,13 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
   const eclats = useRef<SVGSVGElement>(null);
   const affiche = useRef<HTMLParagraphElement>(null);
   const reserve = useRef<HTMLDivElement>(null);
+  const dehors = useRef<HTMLDivElement>(null);
+  const reserveFin = useRef<HTMLDivElement>(null);
+  const voile = useRef<HTMLDivElement>(null);
+  const grandTitre = useRef<HTMLParagraphElement>(null);
+  const methode = useRef<HTMLElement>(null);
   const [ouverte, setOuverte] = useState(false);
+  const [arrivee, setArrivee] = useState(false);
   const { cadre: papier, mots, bouton, figer } = useBoucle(!ordinateur, uneLigne);
 
   useGSAP(() => {
@@ -243,7 +254,7 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     };
 
     const retenue = ScrollTrigger.create({
-      trigger: zone.current,
+      trigger: dehors.current,
       start: "top top",
       end: () => `+=${longueur()}`,
       // Sur téléphone c'est `sticky` qui retient la page : le navigateur le fait sans à-coup.
@@ -279,29 +290,144 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     return () => racine.removeEventListener("focusin", montrer);
   }, { dependencies: [] });
 
+  // La carte vidéo grandit, là où la vidéo en est, jusqu'à remplir l'écran. Elle devient floue et claire,
+  // « Méthode » s'écrit en grand, puis va se poser à sa place : la section est dessous, exactement au même endroit.
+  useGSAP(() => {
+    const racine = section.current!;
+    const suite = methode.current!;
+    const film = racine.querySelector<HTMLElement>("[data-film]")!;
+    const carte = film.parentElement!;
+    const video = film.querySelector("video")!;
+    const pause = film.querySelector("button")!;
+    const titre = suite.querySelector("h2")!;
+    const mot = grandTitre.current!;
+
+    let m: { x: number; y: number; l: number; h: number; L: number; H: number; rayon: number; dx: number; dy: number; echelle: number };
+    const mesurer = () => {
+      // Des mesures de mise en page, prises comme si la page était retenue : le bas de Services au bas de l'écran.
+      const ecran = papier.current!.firstElementChild as HTMLElement;
+      let x = 0, y = 0;
+      for (let e: HTMLElement | null = carte; e && e !== racine; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+      const corps = (e: HTMLElement) => parseFloat(getComputedStyle(e).fontSize);
+      const L = racine.offsetWidth;
+      // Sur iPhone, l'écran est plus haut quand la barre d'adresse se replie.
+      const H = Math.max(window.innerHeight, papier.current!.offsetHeight - 12 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+      m = {
+        x, y: ecran.offsetHeight - (racine.offsetHeight - y), l: carte.offsetWidth, h: carte.offsetHeight, L, H,
+        rayon: ordinateur ? 35 : 28,
+        dx: titre.offsetLeft + titre.offsetWidth / 2 - L / 2,
+        dy: titre.offsetTop + titre.offsetHeight / 2 - H / 2,
+        echelle: corps(titre) / corps(mot),
+      };
+      if (!ordinateur) zone.current!.style.top = `calc(100svh - ${zone.current!.offsetHeight}px)`;
+    };
+
+    const rendre = (p: number) => {
+      const k = LISSE(borne(p / 0.5));
+      const s = film.style;
+      if (p <= 0) {
+        for (const c of ["left", "top", "right", "bottom", "width", "height", "borderRadius"] as const) s[c] = "";
+      } else {
+        s.right = s.bottom = "auto";
+        s.left = `${-m.x * k}px`;
+        s.top = `${-m.y * k}px`;
+        s.width = `${m.l + (m.L - m.l) * k}px`;
+        s.height = `${m.h + (m.H - m.h) * k}px`;
+        s.borderRadius = `${m.rayon * (1 - k)}px`;
+      }
+      const clair = borne((p - 0.44) / 0.3);
+      video.style.filter = clair > 0 && clair < 1 ? `blur(${(14 * clair).toFixed(1)}px)` : "";
+      video.style.transform = clair > 0 && clair < 1 ? `scale(${1 + 0.08 * clair})` : "";
+      voile.current!.style.opacity = String(clair);
+      pause.style.opacity = String(1 - borne(p / 0.12));
+      pause.style.visibility = p < 0.12 ? "" : "hidden";
+
+      const nait = SORTIE(borne((p - 0.52) / 0.2));
+      const pose = LISSE(borne((p - 0.76) / 0.22));
+      mot.style.opacity = String(nait);
+      mot.style.transform = `translate(${m.dx * pose}px, ${m.dy * pose}px) scale(${(0.92 + 0.08 * nait) * (1 - (1 - m.echelle) * pose)})`;
+
+      const fini = p >= 1;
+      s.visibility = fini ? "hidden" : "";
+      suite.style.opacity = fini ? "" : "0";
+      suite.style.pointerEvents = fini ? "" : "none";
+      if (fini) setArrivee(true);
+    };
+
+    const horloge = { p: 0 };
+    mesurer();
+    rendre(0);
+    const longueur = () => (ordinateur ? AGRANDIE : reserveFin.current!.offsetHeight);
+    const debut = () => {
+      const ecran = papier.current!.firstElementChild as HTMLElement;
+      return dehors.current!.getBoundingClientRect().top + window.scrollY + zone.current!.offsetHeight - ecran.offsetHeight;
+    };
+    ScrollTrigger.create({
+      ...(ordinateur
+        ? { trigger: racine, start: "bottom bottom", end: () => `+=${longueur()}`, pin: racine }
+        : { start: debut, end: () => debut() + longueur() }),
+      onUpdate: ({ progress }) => {
+        // Le début de la distance laisse la carte entière à l'écran avant qu'elle ne bouge.
+        const vise = borne((progress - 0.06) / 0.94);
+        if (ordinateur || progress === 0 || progress === 1) {
+          gsap.killTweensOf(horloge);
+          horloge.p = vise;
+          rendre(vise);
+        } else gsap.to(horloge, { p: vise, duration: 0.2, ease: "power2.out", overwrite: true, onUpdate: () => rendre(horloge.p) });
+      },
+      onRefresh: ({ progress }) => {
+        mesurer();
+        gsap.killTweensOf(horloge);
+        horloge.p = borne((progress - 0.06) / 0.94);
+        rendre(horloge.p);
+      },
+    });
+  }, { dependencies: [] });
+
+  const suite = (
+    <>
+      <div ref={voile} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-papier opacity-0" />
+      <p
+        ref={grandTitre}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 m-auto size-fit font-titre text-[21.9vw] font-semibold leading-none tracking-[-0.033em] text-encre opacity-0 md:text-[min(15vw,11rem)]"
+      >
+        Méthode
+      </p>
+    </>
+  );
+
   return (
-    <div ref={zone} className="relative">
-      <div ref={section} className={ordinateur ? "relative overflow-x-clip" : "sticky top-0 overflow-x-clip"}>
-        <Services retenue={!ouverte} />
-        <p
-          ref={affiche}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[calc(50svh-0.5em)] mx-auto w-fit font-titre text-[21.9vw] font-semibold leading-none tracking-[-0.033em] text-white md:text-[min(15vw,11rem)]"
-        >
-          Services
-        </p>
-        {/* Plus haute que l'écran : sur iPhone, la page continue sous la barre d'adresse. */}
-        <section ref={papier} data-testid="phrases" className="absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] bg-papier">
-          <div className="flex h-svh items-center justify-center">
-            <Mots ref={mots} uneLigne={uneLigne} />
+    <>
+      <div ref={dehors} className="relative bg-nuit">
+        {/* Sur téléphone, `sticky` retient aussi la fin de Services : son bas reste au bas de l'écran. */}
+        <div ref={zone} className={ordinateur ? "relative" : "sticky"}>
+          <div ref={section} className={ordinateur ? "relative overflow-x-clip" : "sticky top-0 overflow-x-clip"}>
+            <Services retenue={!ouverte} suite={suite} />
+            <p
+              ref={affiche}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-[calc(50svh-0.5em)] mx-auto w-fit font-titre text-[21.9vw] font-semibold leading-none tracking-[-0.033em] text-white md:text-[min(15vw,11rem)]"
+            >
+              Services
+            </p>
+            {/* Plus haute que l'écran : sur iPhone, la page continue sous la barre d'adresse. */}
+            <section ref={papier} data-testid="phrases" className="absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] bg-papier">
+              <div className="flex h-svh items-center justify-center">
+                <Mots ref={mots} uneLigne={uneLigne} />
+              </div>
+              {!ordinateur && bouton}
+            </section>
+            <svg ref={eclats} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] w-full" shapeRendering="crispEdges">
+              {COULEURS.map((c) => <path key={c} fill={c} />)}
+            </svg>
           </div>
-          {!ordinateur && bouton}
-        </section>
-        <svg ref={eclats} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] w-full" shapeRendering="crispEdges">
-          {COULEURS.map((c) => <path key={c} fill={c} />)}
-        </svg>
+          {!ordinateur && <div ref={reserve} className="h-[185svh]" />}
+        </div>
+        {!ordinateur && <div ref={reserveFin} className="h-[150svh]" />}
       </div>
-      {!ordinateur && <div ref={reserve} className="h-[185svh]" />}
-    </div>
+      {/* Remontée d'un écran : elle arrive sous la vidéo agrandie quand la page repart. */}
+      <Methode ref={methode} retenue={!arrivee} className="-mt-[100svh] min-h-svh" />
+    </>
   );
 }

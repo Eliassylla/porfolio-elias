@@ -17,6 +17,13 @@ export const businessInfo = {
       application: { nom: 'Application sur mesure', phrase: 'Votre équipe suit tout sur un seul écran.' },
       video: { nom: 'Vidéo de lancement', phrase: 'Votre produit présenté en quelques secondes.' },
     },
+    methode: [
+      { nom: 'Cadrage', phrase: 'Vous recevez le périmètre et le prix, par écrit.' },
+      { nom: 'Conception', phrase: 'Vous validez le plan avant la construction.' },
+      { nom: 'Réalisation', phrase: 'On construit, et vous voyez l’avancement.' },
+      { nom: 'Test', phrase: 'Vous essayez sur vos vrais cas, puis on corrige.' },
+      { nom: 'Livraison', phrase: 'Tout est en service, avec un guide pour votre équipe.' },
+    ],
     presentation: [
       ['Métier', 'Consultant en systèmes opérationnels'],
       ['Pour', 'Indépendants et petites équipes'],

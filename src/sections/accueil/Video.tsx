@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import film from "@/assets/accueil/video-chatgpt.mp4";
 import debut from "@/assets/accueil/video-debut.webp";
 import image from "@/assets/accueil/video-image.webp";
@@ -6,8 +6,9 @@ import image from "@/assets/accueil/video-image.webp";
 /**
  * La vidéo ChatGPT d'Elias en entier (42 s), en boucle et sans son. Elle ne se charge qu'à
  * l'approche, tourne quand elle est à l'écran et respecte la pause du visiteur.
+ * `suite` se dessine par-dessus : c'est la transition vers Méthode, qui agrandit `data-film` (Passage.tsx).
  */
-export function Video({ immobile }: { immobile: boolean }) {
+export function Video({ immobile, suite }: { immobile: boolean; suite?: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
   const voulue = useRef(!immobile);
   const [enLecture, setEnLecture] = useState(false);
@@ -38,7 +39,8 @@ export function Video({ immobile }: { immobile: boolean }) {
   };
 
   return (
-    <div className="relative aspect-[350/362] overflow-hidden rounded-[28px] bg-gris-clair md:aspect-[760/336] md:rounded-[35px]">
+    <div className="relative aspect-[350/362] md:aspect-[760/336]">
+     <div data-film className="absolute inset-0 z-20 overflow-hidden rounded-[28px] bg-gris-clair md:rounded-[35px]">
       <video
         ref={video}
         src={film}
@@ -67,6 +69,8 @@ export function Video({ immobile }: { immobile: boolean }) {
           )}
         </svg>
       </button>
+      {suite}
+     </div>
     </div>
   );
 }
