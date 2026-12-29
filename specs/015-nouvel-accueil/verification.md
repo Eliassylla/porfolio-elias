@@ -73,11 +73,17 @@ Version A choisie par Elias sur images. Regardé dans l'aperçu à 500 et 1440 d
 dépliage et le repli d'Automatisation, le passage à la ligne suivante, le tableur, sa sélection et
 la transformation ligne par ligne. La vidéo ChatGPT entière (42 s, 1,7 Mo) tourne dans sa carte.
 
-## Le bureau en fond, sur ordinateur
+## Le bureau en fond
 
 Vu dans l'aperçu à 1440 × 900, 1366 × 650, 800 × 992 et 1920 × 992 : titre, texte et bouton dans le
 bleu, bureau et ordinateur visibles dessous. Contraste du petit texte calculé sur l'image : 4,5 ou
-plus dans les fenêtres courantes. L'image pèse 97 Ko (18 Mo à la source).
+plus dans les fenêtres courantes. Sur téléphone, vu à 500 de large ; contraste calculé de 360 à 430 de large. Les images pèsent
+97 et 47 Ko (18 Mo à la source).
+
+## Des post-it à un suivi de devis
+
+Vu dans l'aperçu à 500 et 1440 de large : les cinq post-it se collent, filent dans leur colonne, puis
+le curseur glisse Dupont dans « Signé ». Les deux tableurs tournent toujours, avant et après.
 
 ## Relecture
 
