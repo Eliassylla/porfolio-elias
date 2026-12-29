@@ -61,6 +61,12 @@ Vu dans l'aperçu en 500 x 800 et 1440 x 800, et tenu par `tests/complements/ord
 Le geste des tests va maintenant jusqu'à la fin de la transition, plus longue ; aucune vérification
 n'a changé. Parcours sur 00a0755 : 40 sur 40, deux fois.
 
+## Exemples en boucle (2026-12-29)
+
+Sur le retour d'Elias : la carte entre sur un scroll plus court, puis chaque carte enchaîne trois
+exemples sans s'arrêter. Les six exemples ont été regardés dans l'aperçu en taille téléphone.
+Tenu par `tests/complements/ordre-services.spec.ts` (enchaînement, pause, reprise).
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre

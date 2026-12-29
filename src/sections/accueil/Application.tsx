@@ -96,7 +96,8 @@ const ORDI = {
 };
 
 function Pastille({ x, y, t, encre, fond, corps, className }: { x: number; y: number; t: string; encre: string; fond: string; corps: number; className?: string }) {
-  const l = t.length * corps * 0.545 + 22;
+  // Un « m » est bien plus large que les autres lettres.
+  const l = (t.length * 0.545 + (t.match(/m/g)?.length ?? 0) * 0.32) * corps + 22;
   return (
     <g className={className}>
       <rect x={x - l} y={y - 14} width={l} height="28" rx="14" fill={fond} />
