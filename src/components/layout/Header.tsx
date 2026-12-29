@@ -68,8 +68,7 @@ export function Header() {
         >
           Accueil
         </Link>
-        <button {...bouton} className={cn('flex items-center gap-2.5 rounded-full py-1 pl-3 text-[0.96875rem] font-medium text-encre transition-opacity hover:opacity-85 md:p-0', FOCUS)}>
-          <span className="md:hidden">À propos</span>
+        <button {...bouton} className={cn('-mr-1 rounded-full p-1 transition-opacity hover:opacity-85 md:mr-0 md:p-0', FOCUS)}>
           <Photo className="size-9" />
         </button>
       </nav>
