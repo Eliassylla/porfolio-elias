@@ -67,7 +67,7 @@ function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
   );
 }
 
-export function Automatisation({ tel, immobile }: { tel: boolean; immobile: boolean }) {
+export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immobile: boolean; retenue: boolean }) {
   const lueur = useId().replace(/:/g, "");
   const m = tel ? TEL : ORDI;
 
@@ -99,7 +99,7 @@ export function Automatisation({ tel, immobile }: { tel: boolean; immobile: bool
         .fromTo(q(`.coche-${i}`), { scale: 0.5, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, t + 0.85);
       if (i < 2) tl.to(q(`.lien-${i}`), { autoAlpha: 1, duration: 0.2 }, t + 1);
     });
-  }, { immobile, variante: tel ? "telephone" : "ordinateur" });
+  }, { immobile, retenue, variante: tel ? "telephone" : "ordinateur" });
 
   return (
     <div ref={scene}>

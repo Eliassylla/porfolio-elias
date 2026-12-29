@@ -9,7 +9,6 @@ const PHRASE_2 = "Plus de temps pour vos clients.";
 const SERVICES = ["Automatisation", "Application sur mesure", "Vidéo de lancement"];
 
 const service = (page: Page, nom: string) => page.getByRole("region", { name: nom, exact: true });
-const estTelephone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 async function simulerReservation(page: Page) {
   const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
@@ -60,11 +59,23 @@ async function amener(page: Page, cible: Locator) {
   for (let i = 0; i < 40; i++) {
     const reste = (await haut(cible)) - hauteur * 0.3;
     if (reste < hauteur * 0.05) return;
+    const avant = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, Math.min(600, reste));
+    await page.waitForFunction((y) => scrollY > y || scrollY + innerHeight >= document.documentElement.scrollHeight - 2, avant);
     await poser(cible);
     if (await page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2)) return;
   }
   throw new Error("La cible n'arrive jamais à l'écran.");
+}
+
+/** Descend jusqu'à ce que la transition ait remplacé les phrases par Services. */
+async function passer(page: Page) {
+  const phrases = page.getByTestId("phrases");
+  for (let i = 0; i < 60 && (await phrases.isVisible()); i++) {
+    await page.mouse.wheel(0, 150);
+    await page.waitForTimeout(120);
+  }
+  await expect(phrases).toBeHidden({ timeout: 8_000 });
 }
 
 const parcourir = (page: Page) => amener(page, page.getByRole("contentinfo"));
@@ -91,21 +102,39 @@ test("2. Rien d'ancien ne reste", async ({ page }) => {
   expect((await page.title()).toLowerCase()).not.toContain("agenti");
 });
 
-test("3 et 4. Le scroll : libre sur téléphone, phrases retenues sur ordinateur", async ({ page }) => {
+test("3 et 4. Les phrases restent en place pendant la transition, puis la page repart", async ({ page }) => {
   await ouvrir(page);
   const phrases = page.getByTestId("phrases");
   await expect(phrases).toContainText(PHRASE_1);
   await expect(phrases).toContainText(PHRASE_2);
-  const releves: { y: number; haut: number }[] = [];
-  for (let i = 0; i < 60; i++) {
+  const releves: { y: number; haut: number; vues: boolean }[] = [];
+  for (let i = 0; i < 70; i++) {
     await page.mouse.wheel(0, 80);
     await page.waitForTimeout(90);
-    releves.push({ y: await page.evaluate(() => scrollY), haut: await haut(phrases) });
+    releves.push({ y: await page.evaluate(() => scrollY), haut: await haut(phrases), vues: await phrases.isVisible() });
   }
   // Un relevé est « retenu » quand la page avance mais que les phrases ne bougent pas à l'écran.
   const retenus = releves.filter((r, i) => i > 0 && r.y > releves[i - 1].y + 20 && Math.abs(r.haut - releves[i - 1].haut) < 2);
-  if (estTelephone(page)) expect(retenus.length).toBe(0);
-  else expect(retenus.length).toBeGreaterThan(6);
+  expect(retenus.length).toBeGreaterThan(5);
+  // Tant qu'on les voit, elles sont en place ou elles y arrivent : jamais emportées vers le haut.
+  for (const r of releves.filter((r) => r.vues)) expect(r.haut).toBeGreaterThan(-3);
+  // Ensuite Services a pris leur place, et la page défile de nouveau.
+  expect(releves[releves.length - 1].vues).toBe(false);
+  expect(releves[releves.length - 1].haut).toBeLessThan(-100);
+});
+
+test("3 et 4 bis. Services apparaît sur place, et revenir en arrière rend les phrases", async ({ page }) => {
+  await ouvrir(page);
+  await passer(page);
+  const titre = page.getByRole("heading", { level: 2, name: "Services" });
+  await expect(titre).toHaveCSS("opacity", "1");
+  await expect(titre).toBeInViewport();
+  await expect(service(page, "Automatisation")).toBeInViewport();
+  for (let i = 0; i < 60 && !(await page.getByTestId("phrases").isVisible()); i++) {
+    await page.mouse.wheel(0, -150);
+    await page.waitForTimeout(150);
+  }
+  await expect(page.getByTestId("phrases")).toBeVisible();
 });
 
 test("5. Chaque service se joue à son arrivée et finit sur l'image validée", async ({ page }) => {
@@ -113,6 +142,7 @@ test("5. Chaque service se joue à son arrivée et finit sur l'image validée", 
   for (const [nom, fin] of [["Automatisation", "Équipe prévenue"], ["Application sur mesure", "Relancé"]]) {
     const carte = service(page, nom);
     await expect(carte).toHaveAttribute("data-etat", "attente");
+    if (nom === "Automatisation") await passer(page);
     await amener(page, carte);
     await expect(carte).toHaveAttribute("data-etat", "fini", { timeout: 12_000 });
     await expect(carte.getByText(fin, { exact: true })).toBeVisible();
@@ -191,15 +221,20 @@ test.describe("avec moins d'animations", () => {
 
 test("10. Rien ne déborde, ne se chevauche ni n'est caché par la barre", async ({ page }) => {
   await ouvrir(page);
+  const barre = (await page.getByRole("navigation", { name: "Navigation principale" }).boundingBox())!;
+  const titre = (await page.getByRole("heading", { level: 1, name: TITRE }).boundingBox())!;
+  expect(titre.y).toBeGreaterThanOrEqual(barre.y + barre.height);
+  await passer(page);
+  const services = (await page.getByRole("heading", { level: 2, name: "Services" }).boundingBox())!;
+  expect(services.y).toBeGreaterThanOrEqual(barre.y + barre.height);
   await parcourir(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  const blocs = [page.getByTestId("phrases"), ...SERVICES.map((nom) => service(page, nom))];
+  await expect(page.getByTestId("phrases")).toBeHidden();
   const boites = await Promise.all(
-    blocs.map((b) => b.evaluate((el) => ({ haut: el.getBoundingClientRect().top, bas: el.getBoundingClientRect().bottom }))),
+    SERVICES.map((nom) => service(page, nom).evaluate((el) => ({ haut: el.getBoundingClientRect().top, bas: el.getBoundingClientRect().bottom }))),
   );
   for (let i = 1; i < boites.length; i++) expect(boites[i].haut).toBeGreaterThanOrEqual(boites[i - 1].bas - 1);
-  const pied = await page.getByRole("contentinfo").getByText("©").boundingBox();
-  const barre = await page.getByRole("navigation", { name: "Navigation principale" }).boundingBox();
-  // Sur téléphone la barre flotte en bas : le bas de page doit rester lisible au-dessus d'elle.
-  if (estTelephone(page)) expect(pied!.y + pied!.height).toBeLessThanOrEqual(barre!.y);
+  const pied = (await page.getByRole("contentinfo").getByText("©").boundingBox())!;
+  expect(pied.y).toBeGreaterThanOrEqual(barre.y + barre.height);
+  expect(pied.y + pied.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 });

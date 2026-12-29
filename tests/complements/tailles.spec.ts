@@ -52,3 +52,23 @@ test("Un téléphone couché : scroll libre, et bouton de la carte accessible", 
   await bouton.scrollIntoViewIfNeeded();
   await expect(bouton).toBeInViewport({ ratio: 1 });
 });
+
+test("Sur téléphone, un toucher met la phrase en pause et un autre la relance", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/");
+  const phrases = page.getByTestId("phrases");
+  const ecrit = () => phrases.locator("[aria-hidden=true]").innerText();
+  for (let i = 0; i < 20 && (await phrases.evaluate((e) => e.getBoundingClientRect().top)) > 40; i++) {
+    await page.mouse.wheel(0, 60);
+    await page.waitForTimeout(120);
+  }
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "Mettre l'animation du texte en pause" }).click();
+  const fige = await ecrit();
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(350);
+    expect(await ecrit()).toBe(fige);
+  }
+  await page.getByRole("button", { name: "Reprendre l'animation du texte" }).click();
+  await expect.poll(ecrit, { intervals: [80], timeout: 8_000 }).not.toBe(fige);
+});

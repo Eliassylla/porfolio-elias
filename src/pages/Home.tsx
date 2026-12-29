@@ -1,7 +1,6 @@
 import { SEOHead } from '@/components/seo/SEOHead';
 import { Intro } from '@/sections/accueil/Intro';
-import { Phrases } from '@/sections/accueil/Phrases';
-import { Services } from '@/sections/accueil/Services';
+import { Passage } from '@/sections/accueil/Passage';
 import { businessInfo } from '@/data/business';
 
 // Le nouvel accueil : specs/015-nouvel-accueil/spec.md. Les anciennes sections restent
@@ -15,8 +14,7 @@ export default function Home() {
         image={businessInfo.seo.ogImage}
       />
       <Intro />
-      <Phrases />
-      <Services />
+      <Passage />
     </>
   );
 }

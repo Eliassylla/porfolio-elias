@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import portrait from '@/assets/accueil/portrait.webp';
 import { CartePresentation } from './CartePresentation';
-import { ICONES } from '@/sections/accueil/traces';
 import { MOINS_D_ANIMATIONS } from '@/hooks/useMedia';
 import { cn } from '@/lib/utils';
 
@@ -55,7 +54,7 @@ export function Header() {
     <>
       <nav
         aria-label="Navigation principale"
-        className="fixed left-1/2 top-[1.125rem] z-40 hidden h-[3.375rem] w-[min(60rem,calc(100%-2.5rem))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-2.5 pr-[1.125rem] md:flex"
+        className="fixed left-1/2 top-2.5 z-40 flex h-[3.375rem] w-[min(60rem,calc(100%-2rem))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-2 pr-2.5 shadow-[0_12px_28px_-8px_rgb(11_31_85/0.2)] md:top-[1.125rem] md:w-[min(60rem,calc(100%-2.5rem))] md:pl-2.5 md:pr-[1.125rem] md:shadow-none"
       >
         <Link
           to="/"
@@ -69,36 +68,9 @@ export function Header() {
         >
           Accueil
         </Link>
-        <button {...bouton} className={cn('rounded-full transition-opacity hover:opacity-85', FOCUS)}>
+        <button {...bouton} className={cn('flex items-center gap-2.5 rounded-full py-1 pl-3 text-[0.96875rem] font-medium text-encre transition-opacity hover:opacity-85 md:p-0', FOCUS)}>
+          <span className="md:hidden">À propos</span>
           <Photo className="size-9" />
-        </button>
-      </nav>
-
-      <nav
-        aria-label="Navigation principale"
-        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex h-[66px] -translate-x-1/2 rounded-full bg-white p-1.5 shadow-[0_12px_28px_-4px_rgb(11_31_85/0.24)] md:hidden"
-      >
-        <Link
-          to="/"
-          onClick={remonter}
-          aria-current={accueil ? 'page' : undefined}
-          className={cn(
-            'flex w-[88px] flex-col items-center justify-center gap-[3px] rounded-full text-xs',
-            FOCUS,
-            accueil ? 'bg-bleu-clair font-semibold text-bleu' : 'font-medium text-encre/80',
-          )}
-        >
-          <svg viewBox="0 0 256 256" className="size-6" fill="currentColor" aria-hidden="true">
-            <path d={ICONES.accueil} />
-          </svg>
-          Accueil
-        </Link>
-        <button
-          {...bouton}
-          className={cn('flex w-[88px] flex-col items-center justify-center gap-[3px] rounded-full text-xs font-medium text-encre/80', FOCUS)}
-        >
-          <Photo className="size-6" />
-          À propos
         </button>
       </nav>
 

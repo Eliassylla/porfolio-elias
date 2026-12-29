@@ -1,19 +1,19 @@
 import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 /**
  * Une carte de service : son dessin est posé sur sa dernière image, `monter` la ramène au
  * début puis la rejoue. Elle démarre quand sa moitié est à l'écran, pour qu'on voie son début,
  * et reste sur sa fin.
+ * `retenue` la garde sur sa première image.
  * Avec moins d'animations, on garde la dernière image.
  */
-export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void, options: { immobile: boolean; variante: string }) {
+export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void, options: { immobile: boolean; variante: string; retenue?: boolean }) {
   const carte = useRef<HTMLDivElement>(null);
-  const { immobile, variante } = options;
+  const { immobile, variante, retenue = false } = options;
 
   useGSAP(
     () => {
@@ -44,9 +44,17 @@ export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.Selector
         tl.progress(1);
         return;
       }
-      ScrollTrigger.create({ trigger: racine, start: "center 78%", once: true, onEnter: () => tl.play() });
+      if (retenue) return;
+      // On regarde l'écran, pas une position calculée : la page est retenue avant les cartes.
+      const ecran = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        ecran.disconnect();
+        tl.play();
+      }, { rootMargin: "0px 0px -22% 0px", threshold: 0.5 });
+      ecran.observe(racine);
+      return () => ecran.disconnect();
     },
-    { scope: carte, dependencies: [immobile, variante], revertOnUpdate: true },
+    { scope: carte, dependencies: [immobile, variante, retenue], revertOnUpdate: true },
   );
 
   return carte;

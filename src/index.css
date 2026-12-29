@@ -121,6 +121,8 @@ All colors MUST be HSL.
   --color-gris: hsl(240 4.3% 45.1%);
   --color-bleu: hsl(223.5 100% 55.7%);
   --color-bleu-clair: hsl(224.3 100% 95.5%);
+  --color-nuit: hsl(240 8.3% 4.7%);
+  --color-gris-nuit: hsl(232 9.6% 69.2%);
   --color-gris-clair: hsl(240 14.3% 94.5%);
 
   --color-background: var(--background);

@@ -16,4 +16,6 @@ export function useMedia(requete: string) {
 export const ORDINATEUR = "(min-width: 768px)";
 /** Assez grand pour retenir le scroll : un téléphone couché ne compte pas. */
 export const GRAND_ECRAN = "(min-width: 768px) and (min-height: 600px)";
+/** La page y est retenue le temps de la transition vers Services. */
+export const TELEPHONE_DEBOUT = "(max-width: 767px) and (orientation: portrait)";
 export const MOINS_D_ANIMATIONS = "(prefers-reduced-motion: reduce)";

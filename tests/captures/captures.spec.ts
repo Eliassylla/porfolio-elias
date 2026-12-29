@@ -96,10 +96,20 @@ test("captures", async ({ page }, info) => {
   await page.waitForTimeout(600);
   const phrases = page.getByTestId("phrases");
   await amener(page, () => phrases.evaluate((e) => e.getBoundingClientRect().top), 0);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 6; i++) {
     await photo(page, a, `3-phrases-${i + 1}`);
-    if (a !== "telephone") await page.mouse.wheel(0, 270);
-    await page.waitForTimeout(a === "telephone" ? 550 : 1500);
+    if (a !== "telephone") await page.mouse.wheel(0, 210);
+    await page.waitForTimeout(a === "telephone" ? 900 : 1500);
+  }
+  // La transition : on descend jusqu'à ce que les premiers carrés tombent, puis on la regarde.
+  const partie = () => phrases.evaluate((e) => (e as HTMLElement).style.clipPath !== "none" || getComputedStyle(e).visibility === "hidden");
+  for (let i = 0; i < 40 && !(await partie()); i++) {
+    await page.mouse.wheel(0, 90);
+    await page.waitForTimeout(60);
+  }
+  for (let i = 0; i < 9; i++) {
+    await photo(page, a, `3-transition-${i + 1}`);
+    await page.waitForTimeout(150);
   }
   for (const [n, nom, temps] of [
     ["4", "Automatisation", [300, 1500, 2700, 4200, 7000]],

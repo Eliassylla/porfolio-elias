@@ -220,7 +220,7 @@ export function Intro() {
       ref={section}
       data-testid="intro"
       data-etat={immobile ? "pret" : "joue"}
-      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#2162df] px-5 pb-28 pt-16 text-center text-white md:pb-10 md:pt-24"
+      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#2162df] px-5 pb-20 pt-24 text-center text-white md:pb-10 md:pt-24"
     >
       <picture aria-hidden="true">
         <source media="(min-width: 768px)" srcSet={cielOrdinateur} />
