@@ -68,16 +68,18 @@ async function amener(page: Page, cible: Locator) {
   throw new Error("La cible n'arrive jamais à l'écran.");
 }
 
-/** Descend jusqu'aux premiers carrés, puis regarde la transition remplacer les phrases par Services. */
+const titreServices = (page: Page) => page.getByRole("heading", { level: 2, name: "Services" });
+
+/** Descend jusqu'à ce que la transition ait posé « Services » à sa place. */
 async function passer(page: Page) {
-  const phrases = page.getByTestId("phrases");
-  await phrases.waitFor({ state: "attached" });
-  const enPlace = () => phrases.evaluate((e) => getComputedStyle(e).visibility === "visible" && getComputedStyle(e).clipPath === "none");
-  for (let i = 0; i < 80 && (await enPlace()); i++) {
-    await page.mouse.wheel(0, 100);
-    await page.waitForTimeout(150);
+  const titre = titreServices(page);
+  await titre.waitFor({ state: "attached" });
+  for (let i = 0; i < 120 && (await titre.evaluate((e) => getComputedStyle(e).opacity)) !== "1"; i++) {
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(120);
   }
-  await expect(phrases).toBeHidden({ timeout: 8_000 });
+  await expect(titre).toHaveCSS("opacity", "1");
+  await expect(page.getByTestId("phrases")).toBeHidden();
 }
 
 const parcourir = (page: Page) => amener(page, page.getByRole("contentinfo"));
@@ -110,7 +112,7 @@ test("3 et 4. Les phrases restent en place pendant la transition, puis la page r
   await expect(phrases).toContainText(PHRASE_1);
   await expect(phrases).toContainText(PHRASE_2);
   const releves: { y: number; haut: number; vues: boolean }[] = [];
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 80; i++) {
     await page.mouse.wheel(0, 80);
     await page.waitForTimeout(90);
     releves.push({ y: await page.evaluate(() => scrollY), haut: await haut(phrases), vues: await phrases.isVisible() });
@@ -125,18 +127,30 @@ test("3 et 4. Les phrases restent en place pendant la transition, puis la page r
   expect(releves[releves.length - 1].haut).toBeLessThan(-100);
 });
 
-test("3 et 4 bis. Services apparaît sur place, et revenir en arrière rend les phrases", async ({ page }) => {
+test("3 et 4 bis. Le scroll fait avancer la transition, dans les deux sens", async ({ page }) => {
   await ouvrir(page);
-  await passer(page);
-  const titre = page.getByRole("heading", { level: 2, name: "Services" });
-  await expect(titre).toHaveCSS("opacity", "1");
-  await expect(titre).toBeInViewport();
-  await expect(service(page, "Automatisation")).toBeInViewport();
-  for (let i = 0; i < 60 && !(await page.getByTestId("phrases").isVisible()); i++) {
-    await page.mouse.wheel(0, -150);
+  const phrases = page.getByTestId("phrases");
+  const decoupe = () => phrases.evaluate((e) => (e as HTMLElement).style.clipPath);
+  await phrases.waitFor({ state: "attached" });
+  for (let i = 0; i < 120 && !(await decoupe()).startsWith("path"); i++) {
+    await page.mouse.wheel(0, 60);
     await page.waitForTimeout(150);
   }
-  await expect(page.getByTestId("phrases")).toBeVisible();
+  // Quand le visiteur s'arrête, les carrés s'arrêtent aussi.
+  await page.waitForTimeout(2_500);
+  const arretee = await decoupe();
+  expect(arretee).toMatch(/^path/);
+  await page.waitForTimeout(1_000);
+  expect(await decoupe()).toBe(arretee);
+
+  await passer(page);
+  await expect(titreServices(page)).toBeInViewport();
+  await expect(service(page, "Automatisation")).toBeInViewport();
+  for (let i = 0; i < 80 && !(await phrases.isVisible()); i++) {
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(150);
+  }
+  await expect(phrases).toBeVisible();
 });
 
 test("5. Chaque service se joue à son arrivée et finit sur l'image validée", async ({ page }) => {
@@ -227,7 +241,6 @@ test("10. Rien ne déborde, ne se chevauche ni n'est caché par la barre", async
   const titre = (await page.getByRole("heading", { level: 1, name: TITRE }).boundingBox())!;
   expect(titre.y).toBeGreaterThanOrEqual(barre.y + barre.height);
   await passer(page);
-  await expect(page.getByRole("heading", { level: 2, name: "Services" })).toHaveCSS("opacity", "1");
   const services = (await page.getByRole("heading", { level: 2, name: "Services" }).boundingBox())!;
   expect(services.y).toBeGreaterThanOrEqual(barre.y + barre.height);
   await parcourir(page);

@@ -4,7 +4,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { GRAND_ECRAN, MOINS_D_ANIMATIONS, ORDINATEUR, TELEPHONE_DEBOUT, useMedia } from "@/hooks/useMedia";
 import { decouper, grille } from "./carres";
-import { ELAN, SORTIE, borne } from "./courbes";
+import { LISSE, SORTIE, borne } from "./courbes";
 import { DEBUT, FIN, RETOUR } from "./ecriture";
 import { peindre } from "./peindre";
 import { Mots, PhrasesImmobiles } from "./Phrases";
@@ -12,16 +12,16 @@ import { Services } from "./Services";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// La transition, en secondes : les carrés tombent, « Services » remonte à peine derrière eux,
+// La transition, en secondes de dessin : les carrés tombent, « Services » remonte à peine derrière eux,
 // puis la caméra recule et pose le titre et la première carte à leur place.
 const CARRES = 0.95;
 const CAMERA = [1.15, 1.05];
 const DUREE = CAMERA[0] + CAMERA[1];
 const COULEURS = ["#1563FF", "#FFFFFF", "#A9C3FF"];
 
-/** Sur ordinateur, le scroll écrit les phrases sur cette distance, puis la transition se joue. */
+/** Sur ordinateur, le scroll écrit les phrases sur cette distance, puis il fait avancer la transition. */
 const ECRITURE = 1300;
-const RETENUE = 1000;
+const RETENUE = 1700;
 
 type Mode = "immobile" | "ordinateur" | "telephone" | "libre";
 
@@ -153,7 +153,7 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
       couleurs.forEach((c, i) => c.setAttribute("d", allumes[i]));
 
       const monte = 1 - SORTIE(borne((t - 0.2) / 0.95));
-      const recul = ELAN(borne((t - CAMERA[0]) / CAMERA[1]));
+      const recul = LISSE(borne((t - CAMERA[0]) / CAMERA[1]));
       const pres = 1 - recul;
       const pose = recul >= 1;
       grand.style.opacity = pose ? "0" : "1";
@@ -171,37 +171,22 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
     };
 
     const horloge = { t: 0 };
+    const poser = () => {
+      rendre(horloge.t);
+      figer(horloge.t > 0);
+      if (horloge.t >= DUREE) setOuverte(true);
+    };
     mesurer();
     rendre(0);
-    const transition = gsap.to(horloge, {
-      t: DUREE,
-      duration: DUREE,
-      ease: "none",
-      paused: true,
-      onUpdate: () => rendre(horloge.t),
-      onComplete: () => setOuverte(true),
-      onReverseComplete: () => figer(false),
-    });
 
     const longueur = () => (ordinateur ? ECRITURE + RETENUE : reserve.current!.offsetHeight);
-    const depart = () => (ordinateur ? ECRITURE : longueur() * 0.25);
-    let partie = false;
+    // Rien ne se joue tout seul : la transition avance et recule avec le scroll, à peine adouci.
     const suivre = (fait: number) => {
       const d = fait * longueur();
       if (ordinateur) peindre(mots.current!, 0.6 + (FIN + 0.3) * borne(d / (ECRITURE - 150)), uneLigne);
-      if (!partie && d >= depart()) partie = true;
-      else if (partie && d < depart() - 80) partie = false;
-      else if (!partie) return;
-      if (!partie) {
-        transition.timeScale(1.6).reverse();
-        return;
-      }
-      figer(true);
-      transition.timeScale(1).play();
-      // Elle se joue seule ; si le visiteur continue de descendre, elle avance avec lui, pour
-      // être finie quand la page repart.
-      const auMoins = borne((d - depart()) / ((longueur() - depart()) * 0.96));
-      if (transition.progress() < auMoins) transition.progress(auMoins);
+      const debut = ordinateur ? ECRITURE : longueur() * 0.14;
+      const vise = borne((d - debut) / (longueur() * 0.94 - debut)) * DUREE;
+      gsap.to(horloge, { t: vise, duration: fait === 1 ? 0.12 : 0.3, ease: "power2.out", overwrite: true, onUpdate: poser });
     };
 
     ScrollTrigger.create({
@@ -213,12 +198,9 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
       onUpdate: (s) => suivre(s.progress),
       onRefresh: (s) => {
         mesurer();
-        rendre(horloge.t);
         // Page rechargée plus bas : la transition a déjà eu lieu.
-        if (s.progress < 1 || partie) return;
-        partie = true;
-        figer(true);
-        transition.progress(1);
+        if (s.progress === 1) horloge.t = DUREE;
+        poser();
       },
     });
   }, { dependencies: [] });
@@ -234,17 +216,18 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
         >
           Services
         </p>
-        <section ref={papier} data-testid="phrases" className="absolute inset-x-0 top-0 h-lvh bg-papier">
+        {/* Plus haute que l'écran : sur iPhone, la page continue sous la barre d'adresse. */}
+        <section ref={papier} data-testid="phrases" className="absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] bg-papier">
           <div className="flex h-svh items-center justify-center">
             <Mots ref={mots} uneLigne={uneLigne} />
           </div>
           {!ordinateur && bouton}
         </section>
-        <svg ref={eclats} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-lvh w-full" shapeRendering="crispEdges">
+        <svg ref={eclats} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[calc(100lvh+12rem)] w-full" shapeRendering="crispEdges">
           {COULEURS.map((c) => <path key={c} fill={c} />)}
         </svg>
       </div>
-      {!ordinateur && <div ref={reserve} className="h-[130svh]" />}
+      {!ordinateur && <div ref={reserve} className="h-[190svh]" />}
     </div>
   );
 }

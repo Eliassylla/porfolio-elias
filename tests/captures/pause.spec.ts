@@ -2,7 +2,7 @@ import { test } from "@playwright/test";
 
 // Temporaire : comprendre pourquoi le bouton pause échoue parfois (parcours 6).
 test.skip(({ viewport }) => viewport?.width !== 1440, "ordinateur seulement");
-for (let n = 0; n < 8; n++) {
+for (let n = 0; n < 3; n++) {
   test(`pause ${n}`, async ({ page }) => {
     await page.goto("/");
     const carte = page.getByRole("region", { name: "Vidéo de lancement", exact: true });
@@ -51,6 +51,7 @@ for (let n = 0; n < 8; n++) {
     }
     console.log(`DIAG ${n} pose haut=${await haut()} y=${await page.evaluate(() => `${scrollY} ${performance.now()} ${document.getElementById("smooth-wrapper")?.scrollTop} ${document.getElementById("smooth-content")?.style.transform}`)}`);
     await page.waitForFunction(() => !(document.querySelector("section[aria-labelledby=service-video] video") as HTMLVideoElement).paused);
+    await carte.getByRole("button", { name: "Mettre la vidéo en pause" }).click({ trial: true, timeout: 250 }).catch((e) => console.log(String(e).split("\n").map((l) => `DIAG ${n} ESSAI ${l}`).join("\n")));
     await carte.getByRole("button", { name: "Mettre la vidéo en pause" }).click();
     await page.waitForTimeout(1500);
     const [arret, journal] = await page.evaluate(() => [(document.querySelector("section[aria-labelledby=service-video] video") as HTMLVideoElement).paused, (window as unknown as { J: string[] }).J] as const);

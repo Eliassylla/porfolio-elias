@@ -38,7 +38,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 ## Décisions d'Elias après l'aperçu (2026-12-29)
 
 4. **La phrase se rejoue** : sur téléphone, la seconde s'efface et la première revient, en boucle. Un toucher met en pause, comme le demandent les règles d'accessibilité (WCAG 2.2.2). Sur ordinateur, c'est toujours le scroll qui écrit, dans les deux sens.
-5. **Transition en carrés vers Services** : celle de l'étape 4 de sa vidéo ChatGPT, dans les bleus du site. La page est retenue le temps de la transition, sur téléphone aussi : cela remplace le scroll toujours libre choisi le 28.
+5. **Transition en carrés vers Services** : celle de l'étape 4 de sa vidéo ChatGPT, dans les bleus du site. C'est le scroll qui la fait avancer, dans les deux sens : rien ne part tout seul (demande d'Elias après essai sur son iPhone). La page est retenue pendant ce temps, sur téléphone aussi : cela remplace le scroll toujours libre choisi le 28.
 6. **Services en sombre** : le reste du site reste en clair.
 7. **Barre en haut sur téléphone** : comme la plupart des sites, et parce qu'elle couvrait le titre « Services ».
 
