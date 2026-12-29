@@ -8,12 +8,25 @@ Tests, Typage, Lint et Compilation sont relancés par GitHub à chaque envoi, co
 en vrai navigateur (Chromium) sur 390 x 700, 820 x 1180 et 1440 x 900. L'état exact est celui
 des contrôles de la PR. La réservation y est simulée.
 
-## Correction du test 5
+## Correction des gestes de test (tests 5 et 6)
 
-Le geste des tests faisait défiler plus vite que le défilement adouci : sur tablette, la page
-avançait encore et la carte suivante arrivait vraiment à l'écran avant la vérification. Avec
-l'accord d'Elias (2026-12-29, « Oui, corrige le test »), le geste attend que la page se pose.
-Aucune vérification n'a changé.
+Sur une machine lente, la page se figeait un instant : le geste la croyait posée, défilait trop
+loin, et la carte ou la vidéo suivante bougeait vraiment. Avec l'accord d'Elias (2026-12-29,
+« Oui, corrige le test »), le geste compte maintenant des images affichées, page immobile, avant
+de vérifier. Le bouton pause de la vidéo suit aussi son étiquette.
+
+## Transition, boucle et barre (demandes du 2026-12-29)
+
+Acceptées par Elias (« Oui, construis-la »), puis corrigées après son essai sur iPhone :
+
+- une bande sombre apparaissait sous la feuille claire : la feuille et les carrés dépassent
+  maintenant l'écran de 12 rem ;
+- la transition partait seule : c'est le scroll qui la fait avancer et reculer. Elle est finie un
+  peu avant que la page reparte, et les cartes attendent sa fin pour se jouer ;
+- les tests 3, 4, 5, 6 et 10 suivent ces choix.
+
+Parcours en navigateur sur 39da931 : 37 sur 37, deux fois. La bande sombre n'a pas été revue sur
+un iPhone : Chromium ne reproduit pas la barre d'adresse de Safari.
 
 ## Comparaison avec les images validées
 
@@ -24,7 +37,7 @@ des dessins, et les textes se coupent aux mêmes endroits.
 
 Les dernières images d'Automatisation et d'Application ont aussi été dessinées à part et
 regardées. Les captures de la page entière sont dans GitHub (job « Captures »), mais l'agent n'a
-pas pu les télécharger ni ouvrir l'aperçu Vercel : le regard final est celui d'Elias.
+pas pu les télécharger ni ouvrir l'aperçu Vercel (connexion réservée à Elias) : le regard final est celui d'Elias.
 
 ## Adaptations hors des dessins
 
