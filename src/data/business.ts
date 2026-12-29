@@ -1,10 +1,28 @@
 export const businessInfo = {
-  name: 'Elias',
-  title: 'Systèmes opérationnels pour solopreneurs, indépendants et petites équipes',
+  name: 'Elias Sylla',
+  title: 'Automatisations, applications et vidéos de lancement',
   tagline: 'Je construis des systèmes simples qui fiabilisent vos relances, votre suivi client et votre administratif.',
   heroDescription:
     'Factures oubliées, devis sans suite, informations dispersées… Chaque semaine, votre activité perd du temps sur des tâches qui devraient être cadrées. Je transforme ces points de friction en systèmes clairs, suivis et utilisables.',
   heroCta: 'Demander un audit',
+  // Nouvel accueil (chantier 15). Les autres textes de ce fichier servent aux pages non affichées.
+  accueil: {
+    titre: 'Automatisez ce qui vous ralentit.',
+    texte:
+      'Des automatisations, des applications et des vidéos de lancement, pour les indépendants et les petites équipes.',
+    cta: 'Réserver un appel',
+    phrases: ['Moins de tâches répétitives.', 'Plus de temps pour vos clients.'],
+    services: {
+      automatisation: { nom: 'Automatisation', phrase: 'Vos tâches répétitives se font toutes seules.' },
+      application: { nom: 'Application sur mesure', phrase: 'Votre équipe suit tout sur un seul écran.' },
+      video: { nom: 'Vidéo de lancement', phrase: 'Votre produit présenté en quelques secondes.' },
+    },
+    presentation: [
+      ['Métier', 'Consultant en systèmes opérationnels'],
+      ['Pour', 'Indépendants et petites équipes'],
+      ['Services', 'Automatisations, applications et vidéos de lancement'],
+    ],
+  },
   email: 'contact@elias-automation.com',
   location: 'France',
   // Événement Cal.com fixé côté Worker pour la lecture et la création.
@@ -21,9 +39,9 @@ export const businessInfo = {
     siteUrl: 'https://porfolio-elias.vercel.app',
     ogImage: '/og-image.png',
     home: {
-      title: 'Elias — Automatisations agentiques',
+      title: 'Elias Sylla · Automatisez ce qui vous ralentit',
       description:
-        'Consultant en automatisations agentiques pour solopreneurs, indépendants et petites équipes francophones.',
+        'Des automatisations, des applications et des vidéos de lancement, pour les indépendants et les petites équipes.',
     },
     services: {
       title: 'Services & Méthode — Elias',
