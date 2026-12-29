@@ -302,7 +302,8 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         // ScrollSmoother annule ce décalage et laisse en bas une carte qui dépasse à peine.
         requestAnimationFrame(() => {
           const { top, bottom } = bouton.getBoundingClientRect();
-          if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) centrer(cible);
+          // Pour la vidéo, il a déjà centré le bouton lui-même : on revient à la carte.
+          if (ScrollSmoother.get() && (cible !== bouton || top < 0 || bottom > window.innerHeight)) centrer(cible);
         });
         return;
       }
