@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { HAUTEUR, sortir } from "./passage";
+import { HAUTEUR, sortir } from "./releve";
 
 type Teinte = { encre: string; fond: string };
 export const COLONNES: { nom: string; teinte: Teinte }[] = [

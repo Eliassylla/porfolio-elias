@@ -4,7 +4,7 @@ import { BLEU, Carte, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte, type 
 import { Messages } from "./Messages";
 import { Pause } from "./Pause";
 import { Postits } from "./Postits";
-import { entrer, sortir } from "./passage";
+import { entrer, sortir } from "./releve";
 import { raconterMessages, viderMessages } from "./rendezVous";
 import { raconterPostits, viderPostits } from "./suiviDevis";
 import { useScene } from "./useScene";

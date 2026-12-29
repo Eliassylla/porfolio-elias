@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { BLEU, Carte, Coche, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte } from "./dessin";
 import type { LOGOS } from "./traces";
 import { Pause } from "./Pause";
-import { entrer, HAUTEUR, sortir } from "./passage";
+import { entrer, HAUTEUR, sortir } from "./releve";
 import { useScene } from "./useScene";
 
 type NomLogo = keyof typeof LOGOS;

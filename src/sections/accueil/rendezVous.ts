@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { BLEU } from "./dessin";
-import { entrer, HAUTEUR, sortir } from "./passage";
+import { entrer, HAUTEUR, sortir } from "./releve";
 
 interface Message {
   nom: string;
