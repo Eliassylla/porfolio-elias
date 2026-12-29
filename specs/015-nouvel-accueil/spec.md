@@ -1,0 +1,88 @@
+# Spec : nouvel accueil
+
+Chantier : https://github.com/Eliassylla/porfolio-elias/issues/15 · Date : 2026-12-28
+Intention : `intent.md`
+Statut : acceptée le 2026-12-29
+
+## Ce qui sera vrai à la fin
+
+Le visiteur voit, dans cet ordre, et rien d'autre :
+
+1. **L'introduction**, qui se joue seule en 3 secondes. La page arrive en gris. Trois curseurs (Automatisations, Applications, Vidéos) tracent le titre, le texte et le bouton, puis partent.
+2. **Les deux phrases** : « Moins de tâches répétitives. » puis « Plus de temps pour vos clients. »
+3. **Automatisation** : le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
+4. **Application sur mesure** : le tableur devient une application, puis un clic note la relance.
+5. **Vidéo de lancement** : l'introduction de la vidéo ChatGPT d'Elias, avec un bouton pause.
+6. **Le bas de page**, réduit à « © 2026 Elias Sylla ».
+
+La barre reste en haut sur ordinateur et flotte en bas sur téléphone. La photo ouvre la carte de présentation. « Réserver un appel » ouvre la réservation actuelle.
+
+Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, avec les mots de `trois-services-telephone`), les deux phrases (`scroll-deux-phrases-telephone`, `suite-deux-phrases-ordinateur`), les services (`trois-services-*`, `application-tableur-animation`) et la présentation (`trois-services-telephone`, `profil-carte-flottante-ordinateur`).
+
+![Le nouvel accueil sur téléphone](images/trois-services-telephone.jpg)
+
+## Règles appliquées
+
+- Contenu en français, « vous », sans « je ». Rien d'inventé.
+- Chaque animation de service se joue quand sa carte arrive à l'écran, puis reste sur sa dernière image. La vidéo tourne en boucle.
+- Avec la réduction des animations activée, chaque scène montre directement sa dernière image et la vidéo ne démarre pas seule.
+- La police Inter, celle des images validées, est servie par le site lui-même.
+
+## Décisions d'Elias (2026-12-29)
+
+1. **Projets** : « Projets » dans la barre et « Voir les projets » dans la carte sont cachés jusqu'à ce que la page existe.
+2. **Thème sombre** : le site reste en clair et le bouton du thème est caché, parce que le sombre n'a pas été dessiné.
+3. **Google et partage** : les textes reprennent les mots de l'introduction, sans agents IA, et l'image de partage montre la nouvelle introduction.
+
+## Points signalés
+
+- La vidéo est carrée : sur ordinateur, sa dernière image est coupée en haut et en bas, en attendant une version large.
+- La barre se construit d'après son image, qui n'avait pas encore été validée à part.
+- Un seul exemple par service dans ce chantier.
+
+## Scénarios
+
+1. **L'introduction se joue**
+   Étant donné un visiteur qui ouvre l'accueil
+   Quand la page s'affiche
+   Alors les trois curseurs construisent la page, et tout est lisible au bout de 3 secondes.
+2. **Rien d'ancien ne reste**
+   Étant donné l'accueil ouvert
+   Quand le visiteur descend jusqu'en bas
+   Alors il voit l'introduction, les deux phrases, trois services et le bas de page, sans autre section, sans animation Notes et sans les mots « agent IA ».
+3. **Le scroll sur téléphone**
+   Étant donné un visiteur sur téléphone
+   Quand il fait glisser la page
+   Alors elle suit son doigt sans jamais se bloquer.
+4. **Le scroll sur ordinateur**
+   Étant donné un visiteur sur ordinateur
+   Quand il arrive aux deux phrases
+   Alors elles restent au centre le temps que la seconde remplace la première, puis la page continue.
+5. **Un service se joue à son arrivée**
+   Étant donné une carte de service hors de l'écran
+   Quand elle arrive à l'écran
+   Alors son animation démarre et finit sur l'image validée.
+6. **La vidéo se met en pause**
+   Étant donné la vidéo en lecture
+   Quand le visiteur appuie sur pause
+   Alors elle s'arrête, et le même bouton la relance.
+7. **La présentation s'ouvre et se ferme**
+   Étant donné l'accueil
+   Quand le visiteur appuie sur la photo, puis ferme la carte au bouton, au clavier ou en touchant à côté
+   Alors la carte s'ouvre, puis se ferme, et il retrouve sa place dans la page.
+8. **La réservation marche partout**
+   Étant donné l'introduction ou la carte de présentation
+   Quand le visiteur appuie sur « Réserver un appel »
+   Alors la réservation actuelle s'ouvre, avec les mêmes étapes qu'aujourd'hui.
+9. **Moins d'animations**
+   Étant donné un visiteur qui a réduit les animations sur son appareil
+   Quand il ouvre et parcourt l'accueil
+   Alors tout est lisible tout de suite, sans mouvement.
+10. **Tous les écrans**
+    Étant donné un téléphone, une tablette ou un ordinateur
+    Quand le visiteur parcourt l'accueil
+    Alors rien ne déborde, ne se chevauche ni n'est caché par la barre.
+
+## Hors de ce chantier
+
+Page Projets, Tâches répétitives, Méthode, chat de réservation, mentions légales, second exemple par service, démo de vidéo de lancement, suppression du code des anciennes sections.
