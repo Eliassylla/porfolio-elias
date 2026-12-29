@@ -2,19 +2,48 @@ import { useId } from "react";
 import gsap from "gsap";
 import { BLEU, Carte, Coche, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte } from "./dessin";
 import type { LOGOS } from "./traces";
+import { Pause } from "./Pause";
 import { useScene } from "./useScene";
 
 type NomLogo = keyof typeof LOGOS;
-const LISTE: { logos: NomLogo[]; nom: string }[] = [
-  { logos: ["sheets", "gmail", "slack"], nom: "Relancer les factures" },
-  { logos: ["gmail", "slack"], nom: "Trier les demandes" },
-  { logos: ["sheets", "notion"], nom: "Rapport du mois" },
+type Ligne = { logos: NomLogo[]; nom: string };
+type Etape = { logo: NomLogo; fait: string; detail: string };
+
+const FACTURES: Ligne = { logos: ["sheets", "gmail", "slack"], nom: "Relancer les factures" };
+const DEMANDES: Ligne = { logos: ["gmail", "slack"], nom: "Trier les demandes" };
+const RAPPORT: Ligne = { logos: ["sheets", "notion"], nom: "Rapport du mois" };
+const ACCUEIL: Ligne = { logos: ["notion", "drive", "gmail"], nom: "Accueillir un client" };
+const RECUS: Ligne = { logos: ["stripe", "sheets", "whatsapp"], nom: "Envoyer les reçus" };
+
+/** Le curseur active la première ligne ; dans l'exemple suivant, elle est descendue et reste active. */
+const EXEMPLES: { liste: Ligne[]; outils: Etape[] }[] = [
+  {
+    liste: [FACTURES, DEMANDES, RAPPORT],
+    outils: [
+      { logo: "sheets", fait: "Retards trouvés", detail: "3 factures" },
+      { logo: "gmail", fait: "Relances envoyées", detail: "3 mails" },
+      { logo: "slack", fait: "Équipe prévenue", detail: "1 message" },
+    ],
+  },
+  {
+    liste: [ACCUEIL, FACTURES, DEMANDES],
+    outils: [
+      { logo: "notion", fait: "Fiche créée", detail: "1 client" },
+      { logo: "drive", fait: "Dossier prêt", detail: "4 fichiers" },
+      { logo: "gmail", fait: "Bienvenue envoyée", detail: "1 mail" },
+    ],
+  },
+  {
+    liste: [RECUS, ACCUEIL, FACTURES],
+    outils: [
+      { logo: "stripe", fait: "Paiement reçu", detail: "850 €" },
+      { logo: "sheets", fait: "Suivi à jour", detail: "1 ligne" },
+      { logo: "whatsapp", fait: "Reçu envoyé", detail: "1 message" },
+    ],
+  },
 ];
-const OUTILS: { logo: NomLogo; fait: string; detail: string }[] = [
-  { logo: "sheets", fait: "Retards trouvés", detail: "3 factures" },
-  { logo: "gmail", fait: "Relances envoyées", detail: "3 mails" },
-  { logo: "slack", fait: "Équipe prévenue", detail: "1 message" },
-];
+/** Le squelette d'une ligne : combien de logos, et la longueur du nom. Le même pour tous les exemples. */
+const BLOCS = [[3, 10.5], [2, 9], [2, 7.5]];
 
 /** Avant, la carte attend en squelette ; à cet instant, la liste est lisible. */
 const LISTE_PRETE = 0.6;
@@ -28,8 +57,8 @@ const ORDI = {
   inter: { x: 666, l: 52, h: 32, off: 682, on: 702, r: 13, halo: [660, 106, 64, 44] }, depart: [570, 270], cible: [696, 134], curseur: 0.8,
 };
 
-function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
-  const { logo, fait, detail } = OUTILS[i];
+function Outil({ etape, i, tel, lueur }: { etape: Etape; i: number; tel: boolean; lueur: string }) {
+  const { logo, fait, detail } = etape;
   if (tel) {
     const y = 20 + i * 110;
     return (
@@ -74,7 +103,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
   const lueur = useId().replace(/:/g, "");
   const m = tel ? TEL : ORDI;
 
-  const scene = useScene((tl, q) => {
+  const raconter = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => {
     const caches = [0, 1, 2].flatMap((i) => [`.logo-${i}`, `.texte-${i}`, `.coche-${i}`, `.lien-${i}`]);
     gsap.set(q(".liste"), { autoAlpha: 1 });
     gsap.set(q(".outils"), { autoAlpha: 0 });
@@ -107,10 +136,21 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
         .fromTo(q(`.coche-${i}`), { scale: 0.5, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, t + 0.85);
       if (i < 2) tl.to(q(`.lien-${i}`), { autoAlpha: 1, duration: 0.2 }, t + 1);
     });
-  }, { immobile, retenue, variante: tel ? "telephone" : "ordinateur" });
+  };
+  // Les trois outils redeviennent des blocs gris, puis la liste suivante, en squelette, prend leur place.
+  const vider = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, t: number) => {
+    tl.set(q("[class^=rang-], .curseur"), { autoAlpha: 0 }, t)
+      .set(q("[class^=sq-rang]"), { autoAlpha: 1 }, t)
+      .to(q("[class^=logo-], [class^=texte-], [class^=coche-], [class^=lien-]"), { autoAlpha: 0, duration: 0.25 }, t)
+      .to(q("[class^=sq-logo], [class^=sq-texte]"), { autoAlpha: 1, duration: 0.25 }, t)
+      .to(q(".outils"), { autoAlpha: 0, duration: 0.3 }, t + 0.45)
+      .to(q(".liste"), { autoAlpha: 1, duration: 0.3 }, t + 0.45);
+  };
+  const { carte, exemple, enPause, basculer } = useScene(raconter, vider, { immobile, retenue, exemples: EXEMPLES.length });
+  const { liste, outils } = EXEMPLES[exemple];
 
   return (
-    <div ref={scene}>
+    <div ref={carte} className="relative">
       <svg viewBox={`0 0 ${m.L} ${m.H}`} className="block w-full" aria-hidden="true">
         <defs><Lueur id={lueur} largeur={m.L} /></defs>
         <g className="outils">
@@ -123,24 +163,24 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
               </g>
             );
           })}
-          {[0, 1, 2].map((i) => <Outil key={i} i={i} tel={tel} lueur={lueur} />)}
+          {outils.map((etape, i) => <Outil key={i} etape={etape} i={i} tel={tel} lueur={lueur} />)}
         </g>
         {!immobile && (
           <g className="liste">
             <Carte l={m.L} h={m.H} />
             <Squelette className="sq-rang-0 opacity-0" lueur={lueur} blocs={[[m.titre[0], m.titre[1] - 16, m.titre[2] * 8.4, 17, 8.5]]} />
             <g className="rang-0"><Texte x={m.titre[0]} y={m.titre[1]} t="Vos automatisations" corps={m.titre[2]} graisse={600} /></g>
-            {LISTE.map(({ logos, nom }, i) => {
+            {liste.map(({ logos, nom }, i) => {
               const y = m.y0 + i * m.pas;
               const { inter } = m;
               return (
-                <g key={nom}>
+                <g key={i}>
                   <Squelette
                     className={`sq-rang-${i + 1} opacity-0`}
                     lueur={lueur}
                     blocs={[
-                      [m.logoX - m.r + 2, y - m.r + 2, (logos.length - 1) * m.logoPas + 2 * m.r - 4, 2 * m.r - 4, m.r - 2],
-                      [m.nomX, y - 7, nom.length * m.corps * 0.5, 14, 7],
+                      [m.logoX - m.r + 2, y - m.r + 2, (BLOCS[i][0] - 1) * m.logoPas + 2 * m.r - 4, 2 * m.r - 4, m.r - 2],
+                      [m.nomX, y - 7, BLOCS[i][1] * m.corps, 14, 7],
                       [inter.x, y - inter.h / 2, inter.l, inter.h, inter.h / 2],
                     ]}
                   />
@@ -166,6 +206,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
           </g>
         )}
       </svg>
+      {!immobile && <Pause nom="Automatisation" enPause={enPause} basculer={basculer} />}
     </div>
   );
 }

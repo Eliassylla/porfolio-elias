@@ -42,3 +42,25 @@ test("La carte Automatisation arrive après son texte et attend d'être entière
     listeAvant: false,
   });
 });
+
+for (const [nom, second] of [["Automatisation", "Accueillir un client"], ["Application sur mesure", "Chantiers"]]) {
+  test(`${nom} : les exemples s'enchaînent, et un toucher les arrête`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto("/");
+    const service = page.getByRole("region", { name: nom, exact: true });
+    await service.waitFor({ state: "attached" });
+    for (let i = 0; i < 140 && (await service.getAttribute("data-etat")) === "attente"; i++) {
+      await page.mouse.wheel(0, 80);
+      await page.waitForTimeout(250);
+    }
+    await expect(service.getByText(second, { exact: true })).toBeVisible({ timeout: 25_000 });
+    await service.getByRole("button", { name: `Mettre l'animation ${nom} en pause` }).click();
+    const dessin = () => service.locator("svg").evaluate((e) => e.outerHTML);
+    await page.waitForTimeout(300);
+    const arrete = await dessin();
+    await page.waitForTimeout(3_000);
+    expect(await dessin()).toBe(arrete);
+    await service.getByRole("button", { name: `Reprendre l'animation ${nom}` }).click();
+    await expect.poll(dessin).not.toBe(arrete);
+  });
+}

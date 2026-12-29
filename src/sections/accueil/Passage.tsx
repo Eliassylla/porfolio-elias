@@ -15,15 +15,15 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 // La transition, en secondes de dessin : les carrés tombent, « Services » remonte à peine derrière eux,
 // puis la caméra recule et pose, dans l'ordre : le titre, le nom du service et sa phrase, sa carte.
 const CARRES = 0.95;
-const CAMERA = [1.15, 0.9];
-const TEXTE = [1.85, 0.45];
-const CARTE = [2.35, 0.75];
+const CAMERA = [1.1, 0.75];
+const TEXTE = [1.65, 0.35];
+const CARTE = [2, 0.5];
 const DUREE = CARTE[0] + CARTE[1];
 const COULEURS = ["#1563FF", "#FFFFFF", "#A9C3FF"];
 
 /** Sur ordinateur, le scroll écrit les phrases sur cette distance, puis il fait avancer la transition. */
 const ECRITURE = 1300;
-const RETENUE = 2200;
+const RETENUE = 1800;
 
 type Mode = "immobile" | "ordinateur" | "telephone" | "libre";
 
@@ -170,7 +170,7 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
       const c = borne((t - CARTE[0]) / CARTE[1]);
       const loin = 1 - SORTIE(c);
       carte.style.opacity = c < 1 ? String(borne(c / 0.1)) : "";
-      carte.style.transform = c < 1 ? `translateY(${loin * hauteur * 0.35}px) scale(${1 + 0.2 * loin})` : "";
+      carte.style.transform = c < 1 ? `translateY(${loin * hauteur * 0.3}px) scale(${1 + 0.2 * loin})` : "";
       carte.style.transformOrigin = "35% 0";
       for (const e of suivants) e.style.opacity = c < 1 ? String(borne((c - 0.6) / 0.4)) : "";
     };
@@ -189,9 +189,9 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
     const suivre = (fait: number) => {
       const d = fait * longueur();
       if (ordinateur) peindre(mots.current!, 0.6 + (FIN + 0.3) * borne(d / (ECRITURE - 150)), uneLigne);
-      const debut = ordinateur ? ECRITURE : longueur() * 0.12;
+      const debut = ordinateur ? ECRITURE : longueur() * 0.14;
       // Elle finit un peu avant que la page reparte, pour qu'on voie Services posé.
-      const vise = borne((d - debut) / (longueur() * (ordinateur ? 0.93 : 0.88) - debut)) * DUREE;
+      const vise = borne((d - debut) / (longueur() * (ordinateur ? 0.93 : 0.9) - debut)) * DUREE;
       if (ordinateur) {
         // Le scroll y est déjà adouci (ScrollSmoother).
         horloge.t = vise;
@@ -237,7 +237,7 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
           {COULEURS.map((c) => <path key={c} fill={c} />)}
         </svg>
       </div>
-      {!ordinateur && <div ref={reserve} className="h-[230svh]" />}
+      {!ordinateur && <div ref={reserve} className="h-[185svh]" />}
     </div>
   );
 }

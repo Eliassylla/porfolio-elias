@@ -42,6 +42,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 6. **Services en sombre** : le reste du site reste en clair.
 7. **Barre en haut sur téléphone** : comme la plupart des sites, et parce qu'elle couvrait le titre « Services ».
 8. **Ordre d'arrivée dans Services** : « Services », puis Automatisation et sa phrase, puis la carte. Elle reste en squelette jusqu'à être entière dans l'écran, et se joue seulement là. La carte Application attend aussi d'être entière.
+9. **Les cartes ne s'arrêtent jamais** : après son résultat, chaque carte se recharge en squelette et enchaîne un autre exemple, sur le même schéma. Automatisation : relancer les factures, accueillir un client, envoyer les reçus. Application : clients, chantiers, stock. Hors de l'écran, elles attendent ; un toucher les met en pause (WCAG 2.2.2).
 
 ![La transition](images/transition-services-telephone.jpg)
 
@@ -72,7 +73,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 5. **Un service se joue à son arrivée**
    Étant donné une carte de service hors de l'écran
    Quand elle est entière à l'écran
-   Alors son animation démarre, jamais avant, et finit sur l'image validée.
+   Alors son animation démarre, jamais avant, arrive à l'image validée, puis enchaîne un autre exemple.
 6. **La vidéo se met en pause**
    Étant donné la vidéo en lecture
    Quand le visiteur appuie sur pause
