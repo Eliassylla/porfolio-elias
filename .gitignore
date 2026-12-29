@@ -52,3 +52,8 @@ vite.config.ts.timestamp-*.mjs
 
 # Reprises temporaires entre sessions, sans secrets et hors historique
 .passations/
+
+# Playwright
+captures/
+test-results/
+playwright-report/

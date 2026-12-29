@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:parcours": "playwright test tests/acceptation",
+    "captures": "playwright test tests/captures",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p worker/tsconfig.json --noEmit",
     "deploy": "npm run build && wrangler deploy"
   },
@@ -45,6 +47,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260811.1",
     "@eslint/js": "^9.32.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.16.5",
     "@types/react": "^18.3.23",
