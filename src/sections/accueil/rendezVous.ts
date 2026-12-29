@@ -25,7 +25,7 @@ const OUBLIE = MESSAGES.length - 1;
 
 /** `rang` : première conversation, écart ; `case` : premier jour, écart ; `barre` : gauche, largeur, hauteur. */
 export const TEL = { logo: [32, 23, 18], titre: [50, 28.5, 15.5], trait: 44, rang: [80, 59], rond: [22, 17], nom: [68, -4, 16], ecrit: [68, 16, 14.5], nonLus: 317, case: [110, 52], barre: [66, 262, 40], jour: [22, 15], curseur: 190 };
-export const ORDI = { logo: [40, 22, 19], titre: [60, 28, 16.5], trait: 43, rang: [73, 58], rond: [40, 18], nom: [92, -4, 17], ecrit: [92, 17, 15.5], nonLus: 708, case: [104, 48], barre: [104, 616, 38], jour: [40, 16.5], curseur: 420 };
+export const ORDI = { logo: [50, 22, 19], titre: [68, 28, 16.5], trait: 43, rang: [75, 55], rond: [40, 18], nom: [92, -4, 17], ecrit: [92, 17, 15.5], nonLus: 708, case: [104, 48], barre: [104, 616, 38], jour: [40, 16.5], curseur: 420 };
 
 const INDICES = MESSAGES.map((_, i) => i);
 

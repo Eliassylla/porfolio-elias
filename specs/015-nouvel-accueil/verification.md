@@ -90,6 +90,11 @@ le curseur glisse Dupont dans « Signé ».
 Vu dans l'aperçu à 500 et 1440 de large : la liste sort ligne après ligne, la carte se vide, les
 post-it montent du bas et se posent. Rien ne dépasse de la carte.
 
+## Des messages à une semaine de rendez-vous
+
+Vu dans l'aperçu à 500 et 1440 de large : les cinq messages arrivent, chacun s'étire en rendez-vous,
+la semaine se range, puis le clic donne son heure à Petit. La boucle reprend ensuite au tableur.
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre
