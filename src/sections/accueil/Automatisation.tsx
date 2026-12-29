@@ -32,8 +32,8 @@ function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
     return (
       <>
         <rect x="3" y={y} width="344" height="94" rx="26" fill="#fff" stroke="#E6E6EC" strokeWidth="1.5" />
-        <Squelette className={`sq-logo-${i}`} lueur={lueur} blocs={[[19, y + 25, 44, 44, 14]]} />
-        <Squelette className={`sq-texte-${i}`} lueur={lueur} blocs={[[79, y + 29, 150, 14, 7], [79, y + 53, 88, 12, 6]]} />
+        <Squelette className={`sq-logo-${i} opacity-0`} lueur={lueur} blocs={[[19, y + 25, 44, 44, 14]]} />
+        <Squelette className={`sq-texte-${i} opacity-0`} lueur={lueur} blocs={[[79, y + 29, 150, 14, 7], [79, y + 53, 88, 12, 6]]} />
         <g className={`logo-${i}`}>
           <rect x="19" y={y + 25} width="44" height="44" rx="14" fill="#F4F4F7" />
           <Logo nom={logo} cx={41} cy={y + 47} taille={22} />
@@ -42,7 +42,7 @@ function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
           <Texte x={79} y={y + 43} t={fait} corps={17} graisse={600} />
           <Texte x={79} y={y + 65.5} t={detail} corps={14.5} fill={GRIS} />
         </g>
-        <g className={`tour-${i}`}><Icone nom="tour" cx={319} cy={y + 47} taille={23} fill={BLEU} /></g>
+        <g className={`tour-${i} opacity-0`}><Icone nom="tour" cx={319} cy={y + 47} taille={23} fill={BLEU} /></g>
         <g className={`coche-${i}`}><Coche cx={319} cy={y + 47} r={11.5} /></g>
       </>
     );
@@ -51,8 +51,8 @@ function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
   return (
     <>
       <rect x={x + 0.75} y="48" width="234.5" height="240" rx="28" fill="#fff" stroke="#E6E6EC" strokeWidth="1.5" />
-      <Squelette className={`sq-logo-${i}`} lueur={lueur} blocs={[[cx - 34, 82, 68, 68, 20]]} />
-      <Squelette className={`sq-texte-${i}`} lueur={lueur} blocs={[[cx - 78, 175, 156, 16, 8], [cx - 46, 204, 92, 13, 6.5]]} />
+      <Squelette className={`sq-logo-${i} opacity-0`} lueur={lueur} blocs={[[cx - 34, 82, 68, 68, 20]]} />
+      <Squelette className={`sq-texte-${i} opacity-0`} lueur={lueur} blocs={[[cx - 78, 175, 156, 16, 8], [cx - 46, 204, 92, 13, 6.5]]} />
       <g className={`logo-${i}`}>
         <rect x={cx - 34} y="82" width="68" height="68" rx="20" fill="#F4F4F7" />
         <Logo nom={logo} cx={cx} cy={116} taille={33} />
@@ -61,7 +61,7 @@ function Outil({ i, tel, lueur }: { i: number; tel: boolean; lueur: string }) {
         <Texte x={cx} y={190} t={fait} corps={18.5} graisse={600} ancre="middle" />
         <Texte x={cx} y={216} t={detail} corps={16} fill={GRIS} ancre="middle" />
       </g>
-      <g className={`tour-${i}`}><Icone nom="tour" cx={cx} cy={252} taille={26} fill={BLEU} /></g>
+      <g className={`tour-${i} opacity-0`}><Icone nom="tour" cx={cx} cy={252} taille={26} fill={BLEU} /></g>
       <g className={`coche-${i}`}><Coche cx={cx} cy={252} r={13} /></g>
     </>
   );

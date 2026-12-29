@@ -25,7 +25,7 @@ export function CartePresentation({ ouverte, onOuverte, origine }: Props) {
             event.preventDefault();
             origine.current?.focus({ preventScroll: true });
           }}
-          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] top-3 z-50 mx-auto flex max-w-[30rem] flex-col overflow-hidden rounded-[30px] bg-white text-encre shadow-2xl outline-none duration-500 ease-[cubic-bezier(.23,1,.32,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full motion-reduce:!animate-none md:inset-x-auto md:inset-y-4 md:right-4 md:mx-0 md:w-[25rem] md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=open]:slide-in-from-right-full md:data-[state=closed]:slide-out-to-right-full"
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] top-3 z-50 mx-auto flex max-w-[30rem] flex-col overflow-hidden rounded-[30px] bg-white text-encre shadow-2xl outline-none duration-500 ease-[cubic-bezier(.23,1,.32,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full motion-reduce:!animate-none md:bottom-auto md:left-auto md:right-4 md:top-4 md:h-[min(calc(100svh-2rem),44rem)] md:mx-0 md:w-[25rem] md:data-[state=open]:slide-in-from-bottom-0 md:data-[state=closed]:slide-out-to-bottom-0 md:data-[state=open]:slide-in-from-right-full md:data-[state=closed]:slide-out-to-right-full"
         >
           <img
             src={portrait}

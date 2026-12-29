@@ -49,7 +49,7 @@ const relever = () => {
         }
       : undefined,
     phrases: ecran(phrases) && scene ? [boite(phrases.getBoundingClientRect()), [...scene.children].map((c) => [c.textContent, boite(c.getBoundingClientRect())]), scene.style.transform] : undefined,
-    services: [...document.querySelectorAll("main h2, main section[data-etat] h3, main section[data-etat] h3 + p, main section[data-etat] svg[viewBox^='0 0 3'], main section[data-etat] svg[viewBox^='0 0 7'], main video")]
+    services: [...document.querySelectorAll("main h2, main h3, main h3 + p, main section section > div > svg, main video")]
       .filter(ecran).map((e) => [e.tagName, boite(e.getBoundingClientRect())]),
     etats: [...document.querySelectorAll<HTMLElement>("main section[aria-labelledby]")].map((e) => e.dataset.etat),
     vus: textes.map((t) => t.textContent).join("|"),

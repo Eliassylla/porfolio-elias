@@ -7,9 +7,9 @@ import { Video } from "./Video";
 
 const { automatisation, application, video } = businessInfo.accueil.services;
 
-function Service({ id, nom, phrase, children }: { id: string; nom: string; phrase: string; children: ReactNode }) {
+function Service({ id, nom, phrase, scene = true, children }: { id: string; nom: string; phrase: string; scene?: boolean; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} data-etat="attente" className="scroll-mt-28">
+    <section aria-labelledby={id} data-etat={scene ? "attente" : undefined} className="scroll-mt-28">
       <h3 id={id} className="font-titre text-[27px] font-semibold leading-[1.1] tracking-[-0.026em] md:text-[2.5rem] md:tracking-[-0.0325em]">
         {nom}
       </h3>
@@ -33,7 +33,7 @@ export function Services() {
         <Service id="service-application" {...application}>
           <Application key={tel ? "t" : "o"} tel={tel} immobile={immobile} />
         </Service>
-        <Service id="service-video" {...video}>
+        <Service id="service-video" {...video} scene={false}>
           <Video immobile={immobile} />
         </Service>
       </div>
