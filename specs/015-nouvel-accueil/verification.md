@@ -67,6 +67,12 @@ Sur le retour d'Elias : la carte entre sur un scroll plus court, puis chaque car
 exemples sans s'arrêter. Les six exemples ont été regardés dans l'aperçu en taille téléphone.
 Tenu par `tests/complements/ordre-services.spec.ts` (enchaînement, pause, reprise).
 
+## Un seul rectangle, tableur refait, vidéo entière (2026-12-29)
+
+Version A choisie par Elias sur images. Regardé dans l'aperçu à 500 et 1440 de large : le
+dépliage et le repli d'Automatisation, le passage à la ligne suivante, le tableur, sa sélection et
+la transformation ligne par ligne. La vidéo ChatGPT entière (42 s, 1,7 Mo) tourne dans sa carte.
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre
