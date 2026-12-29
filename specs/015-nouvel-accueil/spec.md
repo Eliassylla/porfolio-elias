@@ -13,7 +13,7 @@ Le visiteur voit, dans cet ordre, et rien d'autre :
    Puis **la transition** : l'écran reste fixe, des carrés tombent du haut, « Services » est déjà derrière en grand, et la caméra recule : le titre se pose, puis « Automatisation » et sa phrase, puis la carte, en squelette. Services est en sombre, comme le bas de page.
 3. **Automatisation** : la carte attend en squelette d'être entière à l'écran ; la liste apparaît, le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
 4. **Application sur mesure** : le tableur devient une application, puis un clic note la relance.
-5. **Vidéo de lancement** : l'introduction de la vidéo ChatGPT d'Elias, avec un bouton pause.
+5. **Vidéo de lancement** : la vidéo ChatGPT d'Elias en entier (42 secondes, sans son), avec un bouton pause.
 6. **Le bas de page**, réduit à « © 2026 Elias Sylla ».
 
 La barre reste en haut, sur ordinateur comme sur téléphone. La photo ouvre la carte de présentation. « Réserver un appel » ouvre la réservation actuelle.
@@ -48,7 +48,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 
 ## Points signalés
 
-- La vidéo est carrée : sur ordinateur, sa dernière image est coupée en haut et en bas, en attendant une version large.
+- La vidéo est carrée : sur ordinateur, elle est coupée en haut et en bas, en attendant une version large.
 - La barre se construit d'après son image, qui n'avait pas encore été validée à part.
 - Un seul exemple par service dans ce chantier.
 

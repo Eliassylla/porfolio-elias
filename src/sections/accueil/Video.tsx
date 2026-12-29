@@ -4,7 +4,7 @@ import debut from "@/assets/accueil/video-debut.webp";
 import image from "@/assets/accueil/video-image.webp";
 
 /**
- * L'introduction de la vidéo ChatGPT d'Elias, en boucle et sans son. Elle ne se charge qu'à
+ * La vidéo ChatGPT d'Elias en entier (42 s), en boucle et sans son. Elle ne se charge qu'à
  * l'approche, tourne quand elle est à l'écran et respecte la pause du visiteur.
  */
 export function Video({ immobile }: { immobile: boolean }) {
