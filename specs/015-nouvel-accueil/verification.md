@@ -45,6 +45,14 @@ pas pu les télécharger ni ouvrir l'aperçu Vercel (connexion réservée à Eli
 - Une carte de service démarre quand sa moitié est visible, pour qu'on voie le début.
 - Un téléphone couché garde un scroll libre.
 
+## Regard sur l'aperçu (2026-12-29)
+
+Aperçu ouvert dans un navigateur avec le lien de partage d'Elias, en 500 x 900 et 1440 x 900, de
+haut en bas. La transition avance et recule avec le scroll, reste immobile quand le scroll
+s'arrête, et la feuille claire couvre tout l'écran. Aucun texte coupé ni superposé. À revoir : sur
+ordinateur, la barre blanche se confond avec les cartes blanches qui passent dessous. Safari sur
+iPhone n'a pas été vu.
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre
