@@ -7,6 +7,7 @@ const TITRE = "Automatisez ce qui vous ralentit.";
 const PHRASE_1 = "Moins de tâches répétitives.";
 const PHRASE_2 = "Plus de temps pour vos clients.";
 const SERVICES = ["Automatisation", "Application sur mesure", "Vidéo de lancement"];
+const METHODE = ["Méthode", "1 Cadrage", "2 Conception", "3 Réalisation", "4 Test", "5 Livraison"];
 
 const service = (page: Page, nom: string) => page.getByRole("region", { name: nom, exact: true });
 
@@ -99,7 +100,7 @@ test("2. Rien d'ancien ne reste", async ({ page }) => {
   await ouvrir(page);
   await parcourir(page);
   const titres = await page.locator("main h1, main h2, main h3").allInnerTexts();
-  expect(titres.map((t) => t.replace(/\s+/g, " ").trim())).toEqual([TITRE, "Services", ...SERVICES]);
+  expect(titres.map((t) => t.replace(/\s+/g, " ").trim())).toEqual([TITRE, "Services", ...SERVICES, ...METHODE]);
   const texte = (await page.locator("body").innerText()).toLowerCase();
   for (const mot of ["agent ia", "agents ia", "opsagents", "audit", "notes"]) expect(texte).not.toContain(mot);
   await expect(page.getByRole("link", { name: "Projets" })).toHaveCount(0);
