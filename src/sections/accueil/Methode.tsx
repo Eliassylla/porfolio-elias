@@ -6,8 +6,7 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP);
 
-const BLEU = "#1D5BFF", CIEL = "#A9C3FF", JAUNE = "#FFC629", VERT = "#12A150", ENCRE = "#111114";
-const FLECHE = "M0 0L35 13L34 17L21 22L17 33L12 32Z";
+const BLEU = "#1D5BFF", VERT = "#12A150", ENCRE = "#111114", FILET = "#E4E4EA";
 
 type Boite = [number, number, number, number];
 const TETE: Boite = [14, 14, 92, 18], GAUCHE: Boite = [14, 39, 42, 39], DROITE: Boite = [63, 39, 43, 39];
@@ -19,9 +18,16 @@ const Bloc = ({ b: [x, y, width, height], fill, nom, r = 8 }: { b: Boite; fill: 
 const Place = ({ b: [x, y, l, h] }: { b: Boite }) => (
   <rect className="place" x={x + 0.8} y={y + 0.8} width={l - 1.6} height={h - 1.6} rx={8} fill="none" stroke="#A9B4D0" strokeWidth={1.6} strokeDasharray="4 3.4" />
 );
-const Curseur = ({ x, y }: { x: number; y: number }) => (
-  <g className="curseur">
-    <path transform={`translate(${x} ${y}) scale(.46)`} d={FLECHE} fill={ENCRE} stroke="#fff" strokeWidth={4.4} strokeLinejoin="round" />
+const Coche = ({ x, y, r, c, e }: { x: number; y: number; r: number; c: string; e: number }) => (
+  <path className="coche" d={`M${x - r} ${y}l${r * 0.7} ${r * 0.72} ${r * 1.3}-${r * 1.42}`} fill="none" stroke={c} strokeWidth={e} strokeLinecap="round" strokeLinejoin="round" />
+);
+/** Les flèches qui tournent : ce cas se corrige encore. */
+const Tour = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`} fill="none" stroke={BLEU} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <g className="tour">
+      <path d="M-4.6-1a4.6 4.6 0 0 1 8-2.5M4.6 1a4.6 4.6 0 0 1-8 2.5" />
+      <path d="M3.9-5.8v3.3H.6M-3.9 5.8V2.5h3.3" />
+    </g>
   </g>
 );
 const Page = ({ children }: { children: ReactNode }) => (
@@ -31,12 +37,12 @@ const Page = ({ children }: { children: ReactNode }) => (
   </>
 );
 
-/** Le même écran, d'une étape à l'autre : le prix, le plan, la construction, l'essai, l'outil en service. */
+/** Un dessin par étape : le prix écrit, le plan, l'avancement, les cas vérifiés, l'outil prêt. */
 const DESSINS: ReactNode[] = [
   <Page>
     <Bloc nom="ligne" b={[14, 16, 52, 8]} r={4} fill="#C9C9D3" />
-    <Bloc nom="ligne" b={[14, 32, 92, 6]} r={3} fill="#E4E4EA" />
-    <Bloc nom="ligne" b={[14, 44, 80, 6]} r={3} fill="#E4E4EA" />
+    <Bloc nom="ligne" b={[14, 32, 92, 6]} r={3} fill={FILET} />
+    <Bloc nom="ligne" b={[14, 44, 80, 6]} r={3} fill={FILET} />
     <g className="prix">
       <Bloc b={[14, 62, 44, 16]} fill={BLEU} />
       <text x={36} y={74} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="#fff">Prix</text>
@@ -44,42 +50,23 @@ const DESSINS: ReactNode[] = [
   </Page>,
   <Page><Place b={TETE} /><Place b={GAUCHE} /><Place b={DROITE} /></Page>,
   <Page>
-    <Place b={TETE} /><Place b={GAUCHE} /><Place b={DROITE} />
-    <Bloc nom="pose" b={TETE} fill={BLEU} />
-    <Bloc nom="pose" b={GAUCHE} fill={CIEL} />
-    <g className="tenu">
-      <g transform="translate(68 30) rotate(9 21 19)">
-        <rect x={1} y={4} width={43} height={39} rx={8} fill="#0B1F55" opacity={0.13} />
-        <rect width={43} height={39} rx={8} fill={JAUNE} />
-      </g>
-      <Curseur x={92} y={52} />
-    </g>
+    <text className="part font-titre" x={14} y={50} fontSize={36} fontWeight={600} letterSpacing={-1.1} fill={ENCRE}>70 %</text>
+    <Bloc b={[14, 64, 92, 10]} r={5} fill={FILET} />
+    <Bloc nom="barre" b={[14, 64, 64.4, 10]} r={5} fill={BLEU} />
   </Page>,
   <Page>
-    <Bloc b={TETE} fill={BLEU} />
-    <Bloc nom="gauche" b={[14, 39, 26, 39]} fill={CIEL} />
-    <Bloc nom="droite" b={[47, 39, 59, 39]} fill={JAUNE} />
-    <g className="demande" opacity={0}>
-      <Curseur x={74} y={46} />
-      <rect x={38} y={62} width={66} height={17} rx={6} fill={ENCRE} />
-      <text x={71} y={74.2} textAnchor="middle" fontSize={10} fontWeight={600} fill="#fff">Plus grand</text>
-    </g>
-    <path className="coche" pathLength={1} d="M67 59l6.3 6.5 11.7-12.8" fill="none" stroke={ENCRE} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+    {[60, 48, 56].map((l, i) => (
+      <g key={l} className="cas" transform={`translate(0 ${12 + i * 25})`}>
+        <Bloc b={[14, 0, 18, 18]} r={6} fill={i < 2 ? "#D9F2E3" : "#E9EFFF"} />
+        {i < 2 ? <Coche x={23} y={9} r={4.2} c={VERT} e={2.4} /> : <Tour x={23} y={9} />}
+        <Bloc nom="trace" b={[40, 5.5, l, 7]} r={3.5} fill="#D5D5DE" />
+      </g>
+    ))}
   </Page>,
   <>
-    <path d="M0 78h120v5a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#C6CAD6" />
-    <path d="M48 78h24v1.6a2.4 2.4 0 0 1-2.4 2.4H50.4a2.4 2.4 0 0 1-2.4-2.4z" fill="#A4A9B8" />
-    <g className="capot">
-      <rect x={6} y={2} width={108} height={76} rx={11} fill={ENCRE} />
-      <rect x={12} y={8} width={96} height={64} rx={5} fill="#fff" />
-      <Bloc b={[18, 14, 84, 13]} r={5} fill={BLEU} />
-      <Bloc b={[18, 32, 25, 34]} r={6} fill={CIEL} />
-      <Bloc b={[48, 32, 54, 34]} r={6} fill={JAUNE} />
-      <g className="marche">
-        <Bloc b={[18, 14, 84, 13]} r={5} fill={VERT} />
-        <path d="M56.4 20.8l2.5 2.6 4.7-5.1" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </g>
+    <rect width={120} height={92} rx={16} fill={BLEU} />
+    <circle className="rond" cx={60} cy={46} r={23} fill="#fff" />
+    <Coche x={60} y={47} r={10} c={BLEU} e={4.4} />
   </>,
 ];
 
@@ -89,19 +76,20 @@ const GESTES: ((tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void)[] =
     .from(q(".ligne"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.5, stagger: 0.12, ease: "power3.out" })
     .from(q(".prix"), { scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(1.7)" }, "-=0.15"),
   (tl, q) => tl.from(q(".place"), { opacity: 0, scale: 0.86, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.16, ease: "power3.out" }),
+  (tl, q) => {
+    const part = q(".part")[0];
+    const n = { p: 0 };
+    tl.set(part, { textContent: "0 %" }, 0)
+      .to(n, { p: 70, duration: 1.3, ease: "power2.inOut", onUpdate: () => { part.textContent = `${Math.round(n.p)} %`; } }, 0)
+      .from(q(".barre"), { attr: { width: 0 }, duration: 1.3, ease: "power2.inOut" }, 0);
+  },
   (tl, q) => tl
-    .from(q(".pose"), { y: -14, opacity: 0, duration: 0.45, stagger: 0.22, ease: "power3.out" })
-    .from(q(".tenu"), { x: 16, y: -20, opacity: 0, duration: 0.7, ease: "power3.out" }),
+    .from(q(".trace"), { scaleX: 0, transformOrigin: "0 50%", duration: 0.45, stagger: 0.14, ease: "power3.out" })
+    .from(q(".coche"), { scale: 0, transformOrigin: "50% 50%", duration: 0.35, stagger: 0.28, ease: "back.out(2)" }, "-=0.1")
+    .from(q(".tour"), { rotation: -360, transformOrigin: "50% 50%", duration: 1.1, ease: "power2.inOut" }, "<"),
   (tl, q) => tl
-    .from(q(".demande"), { x: 14, y: 14, duration: 0.5, ease: "power3.out" })
-    .to(q(".demande"), { opacity: 1, duration: 0.3 }, "<")
-    .to(q(".demande"), { opacity: 0, duration: 0.25 }, "+=0.9")
-    .from(q(".gauche"), { attr: { width: 42 }, duration: 0.55, ease: "power3.inOut" }, "<0.1")
-    .from(q(".droite"), { attr: { x: 63, width: 43 }, duration: 0.55, ease: "power3.inOut" }, "<")
-    .fromTo(q(".coche"), { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.35, ease: "power2.out" }),
-  (tl, q) => tl
-    .from(q(".capot"), { scaleY: 0, transformOrigin: "50% 100%", duration: 0.6, ease: "power3.out" })
-    .from(q(".marche"), { opacity: 0, duration: 0.3 }, "+=0.35"),
+    .from(q(".rond"), { scale: 0, transformOrigin: "50% 50%", duration: 0.5, ease: "back.out(1.6)" })
+    .from(q(".coche"), { scale: 0, transformOrigin: "50% 50%", duration: 0.35, ease: "back.out(2)" }, "-=0.15"),
 ];
 
 interface Props {
