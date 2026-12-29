@@ -227,7 +227,7 @@ export function Intro() {
         <source media="(min-width: 768px)" srcSet={bureauOrdinateur} />
         <img src={cielTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover md:object-[50%_35%]" />
       </picture>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(22_84_214/.35)_25%,rgb(22_84_214/.45))] md:bg-[linear-gradient(rgb(16_56_176/.32)_42%,rgb(16_56_176/0)_62%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(22_84_214/.35)_25%,rgb(22_84_214/.45))] md:bg-[linear-gradient(rgb(16_56_176/.42)_42%,rgb(16_56_176/0)_62%)]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[110px] md:h-20 bg-linear-to-b from-papier/0 to-papier" />
 
       <h1

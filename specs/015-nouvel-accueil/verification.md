@@ -73,6 +73,12 @@ Version A choisie par Elias sur images. Regardé dans l'aperçu à 500 et 1440 d
 dépliage et le repli d'Automatisation, le passage à la ligne suivante, le tableur, sa sélection et
 la transformation ligne par ligne. La vidéo ChatGPT entière (42 s, 1,7 Mo) tourne dans sa carte.
 
+## Le bureau en fond, sur ordinateur
+
+Vu dans l'aperçu à 1440 × 900, 1366 × 650, 800 × 992 et 1920 × 992 : titre, texte et bouton dans le
+bleu, bureau et ordinateur visibles dessous. Contraste du petit texte calculé sur l'image : 4,5 ou
+plus dans les fenêtres courantes. L'image pèse 97 Ko (18 Mo à la source).
+
 ## Relecture
 
 Un relecteur neuf a relu le diff : huit constats. Corrigés : page qui plantait quand la fenêtre
