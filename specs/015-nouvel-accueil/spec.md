@@ -43,6 +43,10 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 7. **Barre en haut sur téléphone** : comme la plupart des sites, et parce qu'elle couvrait le titre « Services ».
 8. **Ordre d'arrivée dans Services** : « Services », puis Automatisation et sa phrase, puis la carte. Elle reste en squelette jusqu'à être entière dans l'écran, et se joue seulement là. La carte Application attend aussi d'être entière.
 9. **Les cartes ne s'arrêtent jamais** : après son résultat, chaque carte se recharge en squelette et enchaîne un autre exemple, sur le même schéma. Automatisation : relancer les factures, accueillir un client, envoyer les reçus. Application : clients, chantiers, stock. Hors de l'écran, elles attendent ; un toucher les met en pause (WCAG 2.2.2).
+10. **Chaque carte reste un seul rectangle** (choix d'Elias, version A) : dans Automatisation, le nom de la ligne activée devient le titre et ses logos descendent prendre leur place, reliés par un trait ; ils rentrent ensuite dans la ligne, qui se coche, et le curseur passe à la suivante. Dans Application, le tableur ressemble à un vrai (lettres, en-tête, lignes numérotées) et chaque ligne devient une fiche sur place.
+
+![Automatisation, un seul rectangle](images/automatisation-un-rectangle.jpg)
+![Le tableur devient l'application](images/application-tableur-animation.jpg)
 
 ![La transition](images/transition-services-telephone.jpg)
 
