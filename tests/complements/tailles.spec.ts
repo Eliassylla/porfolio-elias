@@ -49,6 +49,7 @@ test("Au clavier, la carte qui reçoit le focus est montrée", async ({ page }) 
     await expect(bouton).toBeFocused();
     await expect(bouton).toBeInViewport({ ratio: 0.9 });
     await expect(page.getByTestId("phrases")).toBeHidden();
+    await expect(page.getByRole("region", { name: nom, exact: true })).not.toHaveAttribute("data-etat", "attente");
   }
 });
 

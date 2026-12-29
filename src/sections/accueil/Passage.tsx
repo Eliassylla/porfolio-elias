@@ -46,10 +46,10 @@ function useMemePlace(mode: Mode) {
     if (mode === "libre" || mode === "immobile") posee.current = true;
     const services = document.querySelectorAll("section[aria-labelledby^=service-]");
     const milieu = new IntersectionObserver((releves) => {
-      for (const { isIntersecting, target } of releves) {
-        const id = target.getAttribute("aria-labelledby");
-        if (isIntersecting) regarde.current = id;
-        else if (regarde.current === id) regarde.current = null;
+      for (const { isIntersecting, target, boundingClientRect } of releves) {
+        if (isIntersecting) regarde.current = target.getAttribute("aria-labelledby");
+        // Entre deux services, on garde le dernier ; au-dessus du premier, il n'y en a plus.
+        else if (target === services[0] && boundingClientRect.top > window.innerHeight / 2) regarde.current = null;
       }
     }, { rootMargin: "-50% 0px" });
     // Une image plus tard : GSAP a repris ses mesures.
@@ -261,9 +261,10 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     const montrer = ({ target }: FocusEvent) => {
       const bouton = target as HTMLElement;
       if (horloge.t >= DUREE || feuille.contains(bouton) || !bouton.matches(":focus-visible")) return;
-      const { top, height } = bouton.getBoundingClientRect();
-      const plusBas = top + height / 2 - racine.getBoundingClientRect().top - window.innerHeight / 2;
-      requestAnimationFrame(() => retenue.scroll(retenue.end + Math.max(1, plusBas)));
+      // Sa place une fois posé : la transition déplace encore les cartes.
+      let y = bouton.offsetHeight / 2 - window.innerHeight / 2;
+      for (let e: HTMLElement | null = bouton; e && e !== racine; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      requestAnimationFrame(() => retenue.scroll(retenue.end + Math.max(1, y)));
     };
     racine.addEventListener("focusin", montrer);
     return () => racine.removeEventListener("focusin", montrer);
