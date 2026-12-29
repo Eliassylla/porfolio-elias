@@ -169,7 +169,7 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
 
       const c = borne((t - CARTE[0]) / CARTE[1]);
       const loin = 1 - SORTIE(c);
-      carte.style.opacity = c < 1 ? String(borne(c / 0.3)) : "";
+      carte.style.opacity = c < 1 ? String(borne(c / 0.1)) : "";
       carte.style.transform = c < 1 ? `translateY(${loin * hauteur * 0.35}px) scale(${1 + 0.2 * loin})` : "";
       carte.style.transformOrigin = "35% 0";
       for (const e of suivants) e.style.opacity = c < 1 ? String(borne((c - 0.6) / 0.4)) : "";
