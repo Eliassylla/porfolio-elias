@@ -88,7 +88,8 @@ le curseur glisse Dupont dans « Signé ».
 ## Sortir par le haut, entrer par le bas
 
 Vu dans l'aperçu à 500 et 1440 de large : la liste sort ligne après ligne, la carte se vide, les
-post-it montent du bas et se posent. Rien ne dépasse de la carte.
+post-it montent du bas et se posent. Rien ne dépasse de la carte. Même passage dans Automatisation :
+la liste cochée sort, la liste neuve monte et le curseur repart de la première ligne.
 
 ## Des messages à une semaine de rendez-vous
 

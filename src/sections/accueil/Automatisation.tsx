@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { BLEU, Carte, Coche, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte } from "./dessin";
 import type { LOGOS } from "./traces";
 import { Pause } from "./Pause";
+import { entrer, HAUTEUR, sortir } from "./passage";
 import { useScene } from "./useScene";
 
 type NomLogo = keyof typeof LOGOS;
@@ -94,14 +95,15 @@ function Faite({ etape: { fait, detail }, i, x, y, tel, lueur }: { etape: Etape;
 }
 
 export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immobile: boolean; retenue: boolean }) {
-  const lueur = useId().replace(/:/g, "");
+  const id = useId().replace(/:/g, "");
+  const lueur = `${id}l`;
   const m = tel ? TEL : ORDI;
   const { grappe, inter } = m;
   const yLigne = (i: number) => m.y0 + i * m.pas;
   const dernier = EXEMPLES.length - 1;
 
   const { carte, exemple, enPause, basculer } = useScene(
-    (tl, q) => {
+    (tl, q, { premiere }) => {
       const y = yLigne(exemple);
       const base = exemple === 0 ? LISTE_PRETE : 0;
       gsap.set(q(".etapes, .nom-actif, .fait, .halo"), { autoAlpha: 0 });
@@ -116,7 +118,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
         gsap.set(q(`.logo-${j}`), { x: grappe.x + j * grappe.pas, y, scale: grappe.r / m.rond, transformOrigin: "50% 50%" });
         gsap.set(q(`.dessin-${j}`), { scale: (grappe.logo / m.logo) * (m.rond / grappe.r), transformOrigin: "50% 50%" });
       });
-      if (exemple === 0) {
+      if (premiere) {
         // Le squelette laisse place à la liste, ligne après ligne.
         gsap.set(q("[class^=rang-], .logos"), { autoAlpha: 0 });
         gsap.set(q("[class^=sq-rang]"), { autoAlpha: 1 });
@@ -124,6 +126,8 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
           tl.to(q(`.sq-rang-${i}`), { autoAlpha: 0, duration: 0.25 }, 0.2 + i * 0.1)
             .to(q(i === 1 ? ".rang-1, .logos" : `.rang-${i}`), { autoAlpha: 1, duration: 0.3 }, 0.2 + i * 0.1);
         });
+      } else if (exemple === 0) {
+        entrer(tl, [".rang-0", ".rang-1, .logos", ".rang-2", ".rang-3"].map((c) => q(c)), HAUTEUR, 0);
       }
       tl.to(q(".curseur"), { autoAlpha: 1, duration: 0.25 }, base + 0.2)
         .to(q(".curseur"), { x: m.cible[0], y: y + m.cible[1], duration: 0.8, ease: "power3.inOut" }, base + 0.3)
@@ -144,7 +148,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
         if (i < 2) tl.to(q(`.lien-${i}`), { attr: { "stroke-dashoffset": 0 }, duration: 0.35, ease: "power1.inOut" }, t + 0.9);
       });
     },
-    // Les logos rentrent dans leur ligne, qui se coche ; après la dernière, la liste se recharge en squelette.
+    // Les logos rentrent dans leur ligne, qui se coche ; après la dernière, la liste sort et revient, prête à recommencer.
     (tl, q, { debut: t }) => {
       const y = yLigne(exemple);
       tl.set(q(".interrupteur, .nom-rang"), { autoAlpha: 0 }, t)
@@ -160,7 +164,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
       });
       tl.set(q(".nom-actif"), { autoAlpha: 0 }, t + 0.8).set(q(".nom-rang"), { autoAlpha: 1 }, t + 0.8);
       if (exemple === dernier) {
-        tl.to(q("[class^=rang-], .logos"), { autoAlpha: 0, duration: 0.3 }, t + 1.7).to(q("[class^=sq-rang]"), { autoAlpha: 1, duration: 0.3 }, t + 1.7);
+        sortir(tl, [".rang-0", ".rang-1", ".rang-2", ".rang-3, .logos"].map((c) => q(c)), HAUTEUR, t + 1.9);
       }
     },
     { immobile, retenue, exemples: EXEMPLES.length },
@@ -184,71 +188,76 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
   return (
     <div ref={carte} className="relative">
       <svg viewBox={`0 0 ${m.L} ${m.H}`} className="block w-full" aria-hidden="true">
-        <defs><Lueur id={lueur} largeur={m.L} /></defs>
+        <defs>
+          <Lueur id={lueur} largeur={m.L} />
+          <clipPath id={`${id}c`}><rect x="1.5" y="1.5" width={m.L - 3} height={m.H - 3} rx="27" /></clipPath>
+        </defs>
         <Carte l={m.L} h={m.H} />
-        <g className="traits" strokeWidth={tel ? 2.6 : 2.8}>
-          {[0, 1].map((i) => {
-            const [[x1, y1], [x2, y2]] = [m.etapes[i], m.etapes[i + 1]];
-            const d = `M${x1} ${y1}L${x2} ${y2}`;
-            return (
-              <g key={i}>
-                <path d={d} stroke="#DADAE2" />
-                <path className={`lien-${i}`} d={d} stroke={BLEU} pathLength={1} strokeDasharray="1" strokeDashoffset="0" />
+        <g clipPath={`url(#${id}c)`}>
+          <g className="traits" strokeWidth={tel ? 2.6 : 2.8}>
+            {[0, 1].map((i) => {
+              const [[x1, y1], [x2, y2]] = [m.etapes[i], m.etapes[i + 1]];
+              const d = `M${x1} ${y1}L${x2} ${y2}`;
+              return (
+                <g key={i}>
+                  <path d={d} stroke="#DADAE2" />
+                  <path className={`lien-${i}`} d={d} stroke={BLEU} pathLength={1} strokeDasharray="1" strokeDashoffset="0" />
+                </g>
+              );
+            })}
+          </g>
+          <g className="etapes">
+            {etapes.map((etape, i) => <Faite key={i} etape={etape} i={i} x={m.etapes[i][0]} y={m.etapes[i][1]} tel={tel} lueur={lueur} />)}
+          </g>
+          {!immobile && (
+            <>
+              <Squelette className="sq-rang-0 opacity-0" lueur={lueur} blocs={[[m.titre[0], m.titre[1] - 16, m.titre[2] * 8.4, 17, 8.5]]} />
+              {NOMS.map((l, i) => (
+                <Squelette
+                  key={i}
+                  className={`sq-rang-${i + 1} opacity-0`}
+                  lueur={lueur}
+                  blocs={[
+                    [grappe.x - grappe.r + 2, yLigne(i) - grappe.r + 2, 2 * grappe.pas + 2 * grappe.r - 4, 2 * grappe.r - 4, grappe.r - 2],
+                    [m.nomX, yLigne(i) - 7, l * m.corps, 14, 7],
+                    [inter.x, yLigne(i) - inter.h / 2, inter.l, inter.h, inter.h / 2],
+                  ]}
+                />
+              ))}
+              <g className="titre-liste">
+                <g className="rang-0"><Texte x={m.titre[0]} y={m.titre[1]} t="Vos automatisations" corps={m.titre[2]} graisse={600} /></g>
               </g>
-            );
-          })}
-        </g>
-        <g className="etapes">
-          {etapes.map((etape, i) => <Faite key={i} etape={etape} i={i} x={m.etapes[i][0]} y={m.etapes[i][1]} tel={tel} lueur={lueur} />)}
-        </g>
-        {!immobile && (
-          <>
-            <Squelette className="sq-rang-0 opacity-0" lueur={lueur} blocs={[[m.titre[0], m.titre[1] - 16, m.titre[2] * 8.4, 17, 8.5]]} />
-            {NOMS.map((l, i) => (
-              <Squelette
-                key={i}
-                className={`sq-rang-${i + 1} opacity-0`}
-                lueur={lueur}
-                blocs={[
-                  [grappe.x - grappe.r + 2, yLigne(i) - grappe.r + 2, 2 * grappe.pas + 2 * grappe.r - 4, 2 * grappe.r - 4, grappe.r - 2],
-                  [m.nomX, yLigne(i) - 7, l * m.corps, 14, 7],
-                  [inter.x, yLigne(i) - inter.h / 2, inter.l, inter.h, inter.h / 2],
-                ]}
-              />
+              <g className="rangs">
+                {EXEMPLES.map((ligne, i) => {
+                  const y = yLigne(i);
+                  const active = i === exemple;
+                  return (
+                    <g key={i} className={`rang-${i + 1}`}>
+                      {!active && ligne.etapes.map(({ logo }, j) => (
+                        <g key={logo} transform={`translate(${grappe.x + j * grappe.pas} ${y})`}><Rond r={grappe.r} nom={logo} taille={grappe.logo} /></g>
+                      ))}
+                      <g className={active ? "nom-rang" : undefined}><Texte x={m.nomX} y={y + m.corps * 0.35} t={ligne.nom} corps={m.corps} graisse={500} /></g>
+                      {i >= exemple && (
+                        <g className={active ? "interrupteur" : undefined}>
+                          {active && <rect className="halo" x={inter.halo[0]} y={y + inter.halo[1]} width={inter.halo[2]} height={inter.halo[3]} rx={inter.halo[3] / 2} fill="#D6E2FF" />}
+                          <rect className={active ? "piste" : undefined} x={inter.x} y={y - inter.h / 2} width={inter.l} height={inter.h} rx={inter.h / 2} fill="#D3D3DC" />
+                          <circle className={active ? "bouton" : undefined} cx={inter.off} cy={y} r={inter.r} fill="#fff" />
+                        </g>
+                      )}
+                      {i <= exemple && <g className={active ? "fait" : undefined}><Coche cx={m.coche[0]} cy={y} r={m.coche[1]} /></g>}
+                    </g>
+                  );
+                })}
+              </g>
+            </>
+          )}
+          <g className="logos">
+            {etapes.map(({ logo }, j) => (
+              <g key={j} className={`logo-${j}`} transform={`translate(${m.etapes[j].join(" ")})`}><Rond r={m.rond} nom={logo} taille={m.logo} dessin={`dessin-${j}`} /></g>
             ))}
-            <g className="titre-liste">
-              <g className="rang-0"><Texte x={m.titre[0]} y={m.titre[1]} t="Vos automatisations" corps={m.titre[2]} graisse={600} /></g>
-            </g>
-            <g className="rangs">
-              {EXEMPLES.map((ligne, i) => {
-                const y = yLigne(i);
-                const active = i === exemple;
-                return (
-                  <g key={i} className={`rang-${i + 1}`}>
-                    {!active && ligne.etapes.map(({ logo }, j) => (
-                      <g key={logo} transform={`translate(${grappe.x + j * grappe.pas} ${y})`}><Rond r={grappe.r} nom={logo} taille={grappe.logo} /></g>
-                    ))}
-                    <g className={active ? "nom-rang" : undefined}><Texte x={m.nomX} y={y + m.corps * 0.35} t={ligne.nom} corps={m.corps} graisse={500} /></g>
-                    {i >= exemple && (
-                      <g className={active ? "interrupteur" : undefined}>
-                        {active && <rect className="halo" x={inter.halo[0]} y={y + inter.halo[1]} width={inter.halo[2]} height={inter.halo[3]} rx={inter.halo[3] / 2} fill="#D6E2FF" />}
-                        <rect className={active ? "piste" : undefined} x={inter.x} y={y - inter.h / 2} width={inter.l} height={inter.h} rx={inter.h / 2} fill="#D3D3DC" />
-                        <circle className={active ? "bouton" : undefined} cx={inter.off} cy={y} r={inter.r} fill="#fff" />
-                      </g>
-                    )}
-                    {i <= exemple && <g className={active ? "fait" : undefined}><Coche cx={m.coche[0]} cy={y} r={m.coche[1]} /></g>}
-                  </g>
-                );
-              })}
-            </g>
-          </>
-        )}
-        <g className="logos">
-          {etapes.map(({ logo }, j) => (
-            <g key={j} className={`logo-${j}`} transform={`translate(${m.etapes[j].join(" ")})`}><Rond r={m.rond} nom={logo} taille={m.logo} dessin={`dessin-${j}`} /></g>
-          ))}
+          </g>
+          <g className="nom-actif" transform={`translate(${m.titre[0]} ${m.titre[1]})`}><g className="nom-taille"><Texte x={0} y={0} t={nom} corps={m.titre[2]} graisse={600} /></g></g>
         </g>
-        <g className="nom-actif" transform={`translate(${m.titre[0]} ${m.titre[1]})`}><g className="nom-taille"><Texte x={0} y={0} t={nom} corps={m.titre[2]} graisse={600} /></g></g>
         {!immobile && <Curseur echelle={m.curseur} />}
       </svg>
       {!immobile && <Pause nom="Automatisation" enPause={enPause} basculer={basculer} />}
