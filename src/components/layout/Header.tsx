@@ -54,7 +54,7 @@ export function Header() {
     <>
       <nav
         aria-label="Navigation principale"
-        className="fixed left-1/2 top-2.5 z-40 flex h-[3.375rem] w-[min(60rem,calc(100%-2rem))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-2 pr-2.5 shadow-[0_12px_28px_-8px_rgb(11_31_85/0.2)] md:top-[1.125rem] md:w-[min(60rem,calc(100%-2.5rem))] md:pl-2.5 md:pr-[1.125rem] md:shadow-none"
+        className="fixed left-1/2 top-2.5 z-40 flex h-[3.375rem] w-[min(60rem,calc(100%-2rem))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-2 pr-2.5 shadow-[0_12px_28px_-8px_rgb(11_31_85/0.2)] md:top-[1.125rem] md:w-[min(60rem,calc(100%-2.5rem))] md:pl-2.5 md:pr-[1.125rem] md:shadow-[0_10px_16px_rgb(17_17_20/0.18),0_2px_4px_rgb(17_17_20/0.12)]"
       >
         <Link
           to="/"
