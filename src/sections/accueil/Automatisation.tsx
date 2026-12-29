@@ -147,7 +147,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
     // Les logos rentrent dans leur ligne, qui se coche ; après la dernière, la liste se recharge en squelette.
     (tl, q, t) => {
       const y = yLigne(exemple);
-      tl.set(q(".interrupteur"), { autoAlpha: 0 }, t)
+      tl.set(q(".interrupteur, .nom-rang"), { autoAlpha: 0 }, t)
         .set(q(".fait"), { autoAlpha: 1 }, t)
         .to(q("[class^=texte-], [class^=coche-], .traits"), { autoAlpha: 0, duration: 0.2 }, t)
         .to(q(".titre-liste"), { autoAlpha: 1, duration: 0.3 }, t + 0.4)
@@ -158,7 +158,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
         tl.to(q(`.logo-${j}`), { x: grappe.x + j * grappe.pas, y, scale: grappe.r / m.rond, duration: 0.6, ease: "power3.inOut" }, t + 0.1 + (2 - j) * 0.04)
           .to(q(`.dessin-${j}`), { scale: (grappe.logo / m.logo) * (m.rond / grappe.r), duration: 0.6, ease: "power3.inOut" }, t + 0.1 + (2 - j) * 0.04);
       });
-      tl.to(q(".nom-actif"), { autoAlpha: 0, duration: 0.15 }, t + 0.72);
+      tl.set(q(".nom-actif"), { autoAlpha: 0 }, t + 0.8).set(q(".nom-rang"), { autoAlpha: 1 }, t + 0.8);
       if (exemple === dernier) {
         tl.to(q("[class^=rang-], .logos"), { autoAlpha: 0, duration: 0.3 }, t + 1.7).to(q("[class^=sq-rang]"), { autoAlpha: 1, duration: 0.3 }, t + 1.7);
       }
@@ -169,7 +169,8 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
 
   // La ligne se déplie dans la même carte : son nom devient le titre, ses logos prennent chacun leur place.
   function deplier(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, t: number) {
-    tl.to(q(".nom-actif"), { autoAlpha: 1, duration: 0.15 }, t)
+    tl.set(q(".nom-actif"), { autoAlpha: 1 }, t)
+      .set(q(".nom-rang"), { autoAlpha: 0 }, t)
       .to(q(".rangs, .titre-liste"), { autoAlpha: 0, duration: 0.25 }, t + 0.05)
       .to(q(".nom-actif"), { x: m.titre[0], y: m.titre[1], duration: 0.65, ease: "power3.inOut" }, t + 0.1)
       .to(q(".nom-taille"), { scale: 1, duration: 0.65, ease: "power3.inOut" }, t + 0.1);
@@ -227,7 +228,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
                     {!active && ligne.etapes.map(({ logo }, j) => (
                       <g key={logo} transform={`translate(${grappe.x + j * grappe.pas} ${y})`}><Rond r={grappe.r} nom={logo} taille={grappe.logo} /></g>
                     ))}
-                    <Texte x={m.nomX} y={y + m.corps * 0.35} t={ligne.nom} corps={m.corps} graisse={500} />
+                    <g className={active ? "nom-rang" : undefined}><Texte x={m.nomX} y={y + m.corps * 0.35} t={ligne.nom} corps={m.corps} graisse={500} /></g>
                     {i >= exemple && (
                       <g className={active ? "interrupteur" : undefined}>
                         {active && <rect className="halo" x={inter.halo[0]} y={y + inter.halo[1]} width={inter.halo[2]} height={inter.halo[3]} rx={inter.halo[3] / 2} fill="#D6E2FF" />}
