@@ -8,12 +8,12 @@ Tests, Typage, Lint et Compilation sont relancés par GitHub à chaque envoi, co
 en vrai navigateur (Chromium) sur 390 x 700, 820 x 1180 et 1440 x 900. L'état exact est celui
 des contrôles de la PR. La réservation y est simulée.
 
-## Écart connu
+## Correction du test 5
 
-Le test 5 (« Chaque service se joue à son arrivée ») échoue sur tablette. Le geste du test fait
-défiler plus vite que le défilement adouci : la page avance encore après la mesure, la carte
-suivante arrive vraiment à l'écran et démarre, ce que la spec demande. Le test est protégé : sa
-correction (attendre que la page se pose) attend l'accord d'Elias.
+Le geste des tests faisait défiler plus vite que le défilement adouci : sur tablette, la page
+avançait encore et la carte suivante arrivait vraiment à l'écran avant la vérification. Avec
+l'accord d'Elias (2026-12-29, « Oui, corrige le test »), le geste attend que la page se pose.
+Aucune vérification n'a changé.
 
 ## Comparaison avec les images validées
 
