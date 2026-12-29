@@ -11,7 +11,6 @@ import { lazy, Suspense, useState } from "react";
 import { LoadingFallback } from "@/components/ui/LoadingFallback";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { CalBookingDialog } from "@/components/booking/CalBookingDialog";
-import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { captureAttributionFromWindow } from "@/lib/attribution/session";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -31,7 +30,6 @@ const App = () => {
             <SkipToContent />
             <Header />
             <CalBookingDialog attribution={attribution} />
-            <ScrollProgress />
             <SmoothScroll>
               <Layout>
                 <Suspense fallback={<LoadingFallback />}>

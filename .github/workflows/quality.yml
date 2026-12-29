@@ -45,3 +45,64 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Exécuter le contrôle
         run: ${{ matrix.command }}
+
+  parcours:
+    name: Parcours
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Préparer Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Utiliser le npm déclaré par le projet
+        run: npm install --global npm@11.7.0 --ignore-scripts --no-audit --no-fund
+      - name: Installer les dépendances verrouillées
+        run: npm ci --no-audit --no-fund
+      - name: Installer le navigateur de test
+        run: npx playwright install --only-shell chromium
+      - name: Construire le site
+        run: npm run build
+      - name: Jouer les parcours
+        run: npm run test:parcours
+
+  # Pas un contrôle : des images de la page à regarder. Un échec ici ne bloque rien.
+  captures:
+    name: Captures
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Préparer Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Utiliser le npm déclaré par le projet
+        run: npm install --global npm@11.7.0 --ignore-scripts --no-audit --no-fund
+      - name: Installer les dépendances verrouillées
+        run: npm ci --no-audit --no-fund
+      - name: Installer le navigateur de test
+        run: npx playwright install --only-shell chromium
+      - name: Construire le site
+        run: npm run build
+      - name: Prendre les captures
+        run: npm run captures
+      - name: Garder les captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures
+          path: captures
+          if-no-files-found: ignore
+          retention-days: 7

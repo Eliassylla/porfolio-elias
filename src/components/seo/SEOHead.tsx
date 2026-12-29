@@ -64,7 +64,7 @@ export function SEOHead({
     updateMetaTag('twitter:description', fullDescription);
     updateMetaTag('twitter:image', fullImageUrl);
     updateMetaTag('author', businessInfo.name);
-    updateMetaTag('keywords', 'automatisation, solopreneur, indépendant, petites équipes, systèmes opérationnels, facturation, relances, onboarding client, suivi commercial');
+    updateMetaTag('keywords', 'automatisation, application sur mesure, vidéo de lancement, indépendant, petite équipe');
     updateLinkTag('canonical', fullUrl);
   }, [fullTitle, fullDescription, fullUrl, fullImageUrl, type, shouldNoIndex]);
 
