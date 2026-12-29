@@ -49,9 +49,17 @@ function centrer(element: Element) {
   }
 }
 
+/** Méthode à sa place, ses étapes déjà arrivées : la fin de la distance où la page est retenue. */
+function poserMethode(section: HTMLElement) {
+  const reste = section.parentElement!.getBoundingClientRect().bottom - section.offsetHeight;
+  const doux = ScrollSmoother.get();
+  if (doux) doux.scrollTop(doux.scrollTop() + reste);
+  else window.scrollBy({ top: reste, behavior: "instant" });
+}
+
 /**
- * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service qu'on
- * regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
+ * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service, ou
+ * Méthode, qu'on regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
  */
 function useMemePlace(mode: Mode) {
   const regarde = useRef<string | null>(null);
@@ -59,18 +67,22 @@ function useMemePlace(mode: Mode) {
   useLayoutEffect(() => {
     if (mode === "libre" || mode === "immobile") posee.current = true;
     const services = document.querySelectorAll("section[aria-labelledby^=service-]");
+    const methode = document.querySelector("section[aria-labelledby=methode]")!;
     const milieu = new IntersectionObserver((releves) => {
       for (const { isIntersecting, target, boundingClientRect } of releves) {
         if (isIntersecting) regarde.current = target.getAttribute("aria-labelledby");
         // Entre deux services, on garde le dernier ; au-dessus du premier, il n'y en a plus.
+        // Méthode monte sous la vidéo : quand on la quitte vers le haut, c'est la vidéo qu'on regarde.
+        else if (target === methode && boundingClientRect.top > window.innerHeight / 2) regarde.current = services[services.length - 1].getAttribute("aria-labelledby");
         else if (target === services[0] && boundingClientRect.top > window.innerHeight / 2) regarde.current = null;
       }
     }, { rootMargin: "-50% 0px" });
     // Une image plus tard : GSAP a repris ses mesures.
     const image = requestAnimationFrame(() => {
       const avant = regarde.current && document.getElementById(regarde.current)?.closest("section");
-      if (avant) centrer(avant);
-      services.forEach((s) => milieu.observe(s));
+      if (avant === methode) poserMethode(avant);
+      else if (avant) centrer(avant);
+      [...services, methode].forEach((s) => milieu.observe(s));
     });
     return () => {
       cancelAnimationFrame(image);
@@ -93,7 +105,7 @@ export function Passage() {
   const mode: Mode = immobile ? "immobile" : grand ? "ordinateur" : debout ? "telephone" : "libre";
   const posee = useMemePlace(mode);
 
-  if (mode === "immobile") return <><PhrasesImmobiles /><Services /><Methode /></>;
+  if (mode === "immobile") return <><PhrasesImmobiles /><Services /><div><Methode /></div></>;
   if (mode === "libre") return <PhrasesLibres key={String(uneLigne)} uneLigne={uneLigne} />;
   return <PassageRetenu key={mode} ordinateur={mode === "ordinateur"} uneLigne={uneLigne} posee={posee} />;
 }
@@ -283,22 +295,27 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     const montrer = ({ target }: FocusEvent) => {
       const bouton = target as HTMLElement;
       if (feuille.contains(bouton) || !bouton.matches(":focus-visible")) return;
+      // Le bouton de la vidéo est en bas de sa carte : centré, il lancerait déjà l'agrandissement.
+      const cible = bouton.closest<HTMLElement>("[data-film]")?.parentElement ?? bouton;
       if (horloge.t >= DUREE) {
         // Mesurée une image plus tard : le navigateur décale d'abord la page lui-même, puis
         // ScrollSmoother annule ce décalage et laisse en bas une carte qui dépasse à peine.
         requestAnimationFrame(() => {
           const { top, bottom } = bouton.getBoundingClientRect();
-          if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) centrer(bouton);
+          if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) centrer(cible);
         });
         return;
       }
       // Sa place une fois posé : la transition déplace encore les cartes.
-      let y = bouton.offsetHeight / 2 - window.innerHeight / 2;
-      for (let e: HTMLElement | null = bouton; e && e !== racine; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+      let y = cible.offsetHeight / 2 - window.innerHeight / 2;
+      for (let e: HTMLElement | null = cible; e && e !== racine; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
       requestAnimationFrame(() => retenue.scroll(retenue.end + Math.max(1, y)));
     };
     racine.addEventListener("focusin", montrer);
-    return () => racine.removeEventListener("focusin", montrer);
+    return () => {
+      racine.removeEventListener("focusin", montrer);
+      gsap.killTweensOf(horloge);
+    };
   }, { dependencies: [] });
 
   // La carte vidéo grandit, là où la vidéo en est, jusqu'à remplir l'écran. Elle devient floue et claire,
@@ -415,7 +432,11 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         rendre(horloge.p);
       },
     });
-    conduireEtapes(suite, ordinateur ? "pin" : "sticky");
+    const arreter = conduireEtapes(suite, ordinateur ? "pin" : "sticky");
+    return () => {
+      arreter();
+      gsap.killTweensOf(horloge);
+    };
   }, { dependencies: [] });
 
   const suite = (

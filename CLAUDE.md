@@ -72,7 +72,7 @@ Ne pas changer ici la relecture au scroll ou les sections futures sans chantier 
 - Avant toute modification GSAP, lire `.claude/skills/gsap-doc/SKILL.md` puis ses références utiles.
   L’ancien Hero n’est plus affiché ; si on le remonte, garder son scroll déterministe, ses recalculs et son nettoyage SplitText.
 - Nouvel accueil (`src/sections/accueil/`) : il suit les images de `specs/015-nouvel-accueil/images/`. Ne pas changer le dessin sans Elias.
-  Le scroll est retenu le temps de la transition vers Services, sur ordinateur comme sur téléphone tenu droit ; c’est lui qui la fait avancer (décision 5 de la spec). Chaque scène a une image fixe quand les animations sont réduites.
+  Le scroll est retenu le temps de la transition vers Services, sur ordinateur comme sur téléphone tenu droit ; c’est lui qui la fait avancer (décision 5 de la spec). La fin de Services et l’arrivée des étapes de Méthode suivent la même règle (`specs/017-methode-et-barre/fiche.md`). Chaque scène a une image fixe quand les animations sont réduites.
 - Les courbes communes avec le Studio doivent rester équivalentes pour les paramètres partagés.
   Les fichiers JS et TypeScript ne sont pas identiques ; l’utilitaire de préfixage SVG est local.
 - Remplacer avant de supprimer ; préserver les travaux existants et les fichiers personnels non suivis.

@@ -12,8 +12,9 @@ const GESTES: ((tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void)[] =
   (tl, q) => {
     const part = q(".part")[0];
     const n = { p: 0 };
-    tl.set(part, { textContent: "0 %" }, 0)
-      .to(n, { p: 70, duration: 0.8, ease: "power2.inOut", onUpdate: () => { part.textContent = `${Math.round(n.p)} %`; } }, 0)
+    // Écrit d'avance : un `set` ne jouerait qu'après l'arrivée du dessin, et on lirait « 70 % » un instant.
+    part.textContent = "0 %";
+    tl.to(n, { p: 70, duration: 0.8, ease: "power2.inOut", onUpdate: () => { part.textContent = `${Math.round(n.p)} %`; } }, 0)
       .from(q(".barre"), { attr: { width: 0 }, duration: 0.8, ease: "power2.inOut" }, 0);
   },
   (tl, q) => tl
@@ -53,8 +54,11 @@ export function conduireEtapes(section: HTMLElement, retenir: "pin" | "sticky" |
   const reserve = section.nextElementSibling as HTMLElement | null;
   let seuils: number[] = [];
   let tenue = 0;
+  // Gardée jusqu'à la mesure suivante : quand la barre d'adresse se replie, l'écran grandit sans que
+  // ScrollTrigger ne remesure, et relire la hauteur au scroll ferait manquer les dernières étapes.
+  let H = 0;
   const mesurer = () => {
-    const H = window.innerHeight;
+    H = window.innerHeight;
     // Une étape compte comme visible quand un peu plus de la moitié de son dessin est à l'écran.
     const bas = etapes.map((e) => e.offsetTop + 60);
     const nb = retenir ? bas.filter((y) => y <= H).length : 0;
@@ -81,11 +85,12 @@ export function conduireEtapes(section: HTMLElement, retenir: "pin" | "sticky" |
   ScrollTrigger.create({
     trigger: section.parentElement,
     // Avant que la section soit en haut, la distance est négative.
-    start: () => `top ${window.innerHeight}px`,
-    end: () => `+=${window.innerHeight + Math.max(tenue, seuils[seuils.length - 1]) + 10}`,
-    onUpdate: (s) => aller(s.progress * (s.end - s.start) - window.innerHeight),
+    start: () => `top ${H}px`,
+    end: () => `+=${H + Math.max(tenue, seuils[seuils.length - 1]) + 10}`,
+    onUpdate: (s) => aller(s.progress * (s.end - s.start) - H),
     onRefreshInit: mesurer,
-    onRefresh: (s) => aller(s.progress * (s.end - s.start) - window.innerHeight, true),
+    onRefresh: (s) => aller(s.progress * (s.end - s.start) - H, true),
   });
   if (retenir === "pin") ScrollTrigger.create({ trigger: section, start: "top top", end: () => `+=${tenue}`, pin: section });
+  return () => gsap.killTweensOf(tl);
 }

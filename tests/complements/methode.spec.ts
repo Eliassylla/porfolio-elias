@@ -60,7 +60,9 @@ test("la carte vidéo grandit jusqu'à l'écran, puis Méthode prend sa place, e
   const places = () => etapes.evaluateAll((l) => l.map((e) => Number(getComputedStyle(e.querySelector(".dessin")!).opacity)));
   // D'un seul grand geste, elles arrivent quand même une par une : jamais deux en train d'apparaître.
   const suivi: number[][] = [];
+  const compteur: string[] = [];
   for (let i = 0; i < 90; i++) {
+    compteur.push((await etapes.nth(2).locator(".part").textContent())!);
     if (i % 6 === 0) await page.mouse.wheel(0, 900);
     const etat = await places();
     suivi.push(etat);
@@ -71,6 +73,11 @@ test("la carte vidéo grandit jusqu'à l'écran, puis Méthode prend sa place, e
     expect(etat.filter((o) => o > 0 && o < 1).length).toBeLessThanOrEqual(1);
     for (let i = 1; i < 5; i++) if (etat[i] > 0) expect(etat[i - 1]).toBe(1);
   }
+  // Le compteur part de zéro et monte : jamais son chiffre final d'abord.
+  const valeurs = compteur.map((c) => parseInt(c, 10));
+  expect(valeurs[0]).toBe(0);
+  for (let i = 1; i < valeurs.length; i++) expect(valeurs[i]).toBeGreaterThanOrEqual(valeurs[i - 1]);
+  await expect(etapes.nth(2).locator(".part")).toHaveText("70 %");
   expect(suivi[suivi.length - 1]).toEqual([1, 1, 1, 1, 1]);
   for (let i = 0; i < 5; i++) await expect(etapes.nth(i)).toContainText(ETAPES[i]);
 
