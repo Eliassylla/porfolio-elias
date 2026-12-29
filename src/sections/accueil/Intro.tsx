@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import cielTelephone from "@/assets/accueil/ciel-telephone.webp";
+import bureauTelephone from "@/assets/accueil/bureau-telephone.webp";
 import bureauOrdinateur from "@/assets/accueil/bureau-ordinateur.webp";
 import { businessInfo } from "@/data/business";
 import { useBookingDialog } from "@/hooks/useBookingDialog";
@@ -220,15 +220,15 @@ export function Intro() {
       ref={section}
       data-testid="intro"
       data-etat={immobile ? "pret" : "joue"}
-      className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-[#2162df] px-5 pb-20 pt-24 text-center text-white md:justify-start md:pb-10 md:pt-[max(6rem,13svh)]"
+      className="relative flex min-h-svh flex-col items-center overflow-hidden bg-[#2162df] px-5 pb-10 pt-[max(5.25rem,13svh)] text-center text-white md:pt-[max(6rem,13svh)]"
     >
-      {/* Sur ordinateur, le texte tient dans le ciel : le bureau reste visible dessous. */}
+      {/* Le texte tient dans le ciel : le bureau reste visible dessous. */}
       <picture aria-hidden="true">
         <source media="(min-width: 768px)" srcSet={bureauOrdinateur} />
-        <img src={cielTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover md:object-[50%_35%]" />
+        <img src={bureauTelephone} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[50%_85%] md:object-[50%_35%]" />
       </picture>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(22_84_214/.35)_25%,rgb(22_84_214/.45))] md:bg-[linear-gradient(rgb(16_56_176/.42)_42%,rgb(16_56_176/0)_62%)]" />
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[110px] md:h-20 bg-linear-to-b from-papier/0 to-papier" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(16_56_176/.55)_54%,rgb(16_56_176/0)_70%)] md:bg-[linear-gradient(rgb(16_56_176/.42)_42%,rgb(16_56_176/0)_62%)]" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 md:h-20 bg-linear-to-b from-papier/0 to-papier" />
 
       <h1
         ref={(e) => { pieces.current[0] = e; }}
@@ -238,7 +238,7 @@ export function Intro() {
       </h1>
       <p
         ref={(e) => { pieces.current[1] = e; }}
-        className="relative mt-[22px] max-w-[18.6em] text-[17px] leading-[25px] md:mt-5 md:max-w-[32.6em] md:text-[1.375rem] md:leading-8"
+        className="relative mt-[18px] max-w-[18.6em] text-[17px] leading-[25px] md:mt-5 md:max-w-[32.6em] md:text-[1.375rem] md:leading-8"
       >
         {texte}
       </p>
@@ -246,7 +246,7 @@ export function Intro() {
         ref={(e) => { pieces.current[2] = e; }}
         type="button"
         {...reservation}
-        className="relative mt-[54px] h-[50px] rounded-full bg-white px-[26px] text-[17px] font-medium text-encre transition-colors hover:bg-bleu-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-bleu md:mt-11 md:h-[3.25rem] md:text-[1.0625rem]"
+        className="relative mt-8 h-[50px] rounded-full bg-white px-[26px] text-[17px] font-medium text-encre transition-colors hover:bg-bleu-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-bleu md:mt-11 md:h-[3.25rem] md:text-[1.0625rem]"
       >
         {cta}
       </button>

@@ -8,7 +8,7 @@ Statut : validé le 2026-12-29
 Créés :
 - `src/sections/accueil/` : l'introduction, les deux phrases, Services et ses trois cartes, plus les pièces communes (curseur nommé, squelette).
 - `src/components/layout/CartePresentation.tsx` : la carte ouverte depuis la photo.
-- `src/assets/accueil/` : le ciel (téléphone et ordinateur), la vidéo de 4 s et sa première image ; `public/fonts/` : Inter et sa licence.
+- `src/assets/accueil/` : le fond de l'introduction (téléphone et ordinateur), la vidéo de 4 s et sa première image ; `public/fonts/` : Inter et sa licence.
 - `playwright.config.ts`, `tests/acceptation/accueil.spec.ts`.
 
 Modifiés :
