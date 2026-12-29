@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from "react";
+import film from "@/assets/accueil/video-chatgpt.mp4";
+import debut from "@/assets/accueil/video-debut.webp";
+import image from "@/assets/accueil/video-image.webp";
+
+/**
+ * L'introduction de la vidéo ChatGPT d'Elias, en boucle et sans son. Elle ne se charge qu'à
+ * l'approche, tourne quand elle est à l'écran et respecte la pause du visiteur.
+ */
+export function Video({ immobile }: { immobile: boolean }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const voulue = useRef(!immobile);
+  const [enLecture, setEnLecture] = useState(false);
+
+  useEffect(() => {
+    const element = video.current!;
+    voulue.current = !immobile;
+    const lire = () => element.play().catch(() => undefined); // refusée par l'appareil : le bouton reste
+    const approche = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !immobile) element.preload = "auto";
+    }, { rootMargin: "600px" });
+    const ecran = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && voulue.current) lire();
+      else if (!e.isIntersecting) element.pause();
+    }, { threshold: 0.35 });
+    approche.observe(element);
+    ecran.observe(element);
+    return () => { approche.disconnect(); ecran.disconnect(); };
+  }, [immobile]);
+
+  const basculer = () => {
+    const element = video.current!;
+    voulue.current = element.paused;
+    if (element.paused) element.play().catch(() => undefined);
+    else element.pause();
+  };
+
+  return (
+    <div className="relative aspect-[350/362] overflow-hidden rounded-[28px] bg-gris-clair md:aspect-[760/336] md:rounded-[35px]">
+      <video
+        ref={video}
+        src={film}
+        poster={immobile ? image : debut}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        onPlay={() => setEnLecture(true)}
+        onPause={() => setEnLecture(false)}
+        className="size-full object-cover"
+      />
+      <button
+        type="button"
+        onClick={basculer}
+        aria-label={enLecture ? "Mettre la vidéo en pause" : "Lire la vidéo"}
+        className="absolute bottom-[14px] right-[14px] flex size-12 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      >
+        <svg viewBox="0 0 36 36" className="size-9 md:size-11" aria-hidden="true">
+          <circle cx="18" cy="18" r="18" fill="#fff" fillOpacity=".92" />
+          {enLecture ? (
+            <path d="M14 13v10M22 13v10" stroke="#111114" strokeWidth="4" strokeLinecap="round" />
+          ) : (
+            <path d="M15 12.2v11.6L24.4 18z" fill="#111114" stroke="#111114" strokeWidth="1.6" strokeLinejoin="round" />
+          )}
+        </svg>
+      </button>
+    </div>
+  );
+}

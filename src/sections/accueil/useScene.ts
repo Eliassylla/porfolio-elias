@@ -1,0 +1,52 @@
+import { useRef } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+/**
+ * Une carte de service : son dessin est posé sur sa dernière image, `monter` la ramène au
+ * début puis la rejoue. Elle démarre quand elle arrive à l'écran et reste sur sa fin.
+ * Avec moins d'animations, on garde la dernière image.
+ */
+export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void, options: { immobile: boolean; variante: string }) {
+  const carte = useRef<HTMLDivElement>(null);
+  const { immobile, variante } = options;
+
+  useGSAP(
+    () => {
+      const racine = carte.current!;
+      const service = racine.closest<HTMLElement>("section")!;
+      if (immobile) {
+        service.dataset.etat = "fini";
+        return;
+      }
+      const q = gsap.utils.selector(racine);
+      const lueur = racine.querySelector<SVGLinearGradientElement>(".lueur");
+      const largeur = racine.querySelector("svg")!.viewBox.baseVal.width;
+      const reflet = lueur
+        ? gsap.fromTo(
+            lueur,
+            { attr: { x1: -largeur * 0.59, x2: -largeur * 0.11 } },
+            { attr: { x1: largeur * 1.11, x2: largeur * 1.59 }, duration: 1.2, repeat: -1, repeatDelay: 0.4, ease: "sine.inOut", paused: true },
+          )
+        : undefined;
+      const tl = gsap.timeline({
+        paused: true,
+        onStart: () => { service.dataset.etat = "joue"; reflet?.play(); },
+        onComplete: () => { service.dataset.etat = "fini"; reflet?.kill(); },
+      });
+      monter(tl, q);
+      // Changement de taille après la fin : on repose la dernière image, sans rejouer.
+      if (service.dataset.etat === "fini") {
+        tl.progress(1);
+        return;
+      }
+      ScrollTrigger.create({ trigger: racine, start: "top 72%", once: true, onEnter: () => tl.play() });
+    },
+    { scope: carte, dependencies: [immobile, variante], revertOnUpdate: true },
+  );
+
+  return carte;
+}
