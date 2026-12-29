@@ -13,15 +13,17 @@ import { Services } from "./Services";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 // La transition, en secondes de dessin : les carrés tombent, « Services » remonte à peine derrière eux,
-// puis la caméra recule et pose le titre et la première carte à leur place.
+// puis la caméra recule et pose, dans l'ordre : le titre, le nom du service et sa phrase, sa carte.
 const CARRES = 0.95;
-const CAMERA = [1.15, 1.05];
-const DUREE = CAMERA[0] + CAMERA[1];
+const CAMERA = [1.15, 0.9];
+const TEXTE = [1.85, 0.45];
+const CARTE = [2.35, 0.75];
+const DUREE = CARTE[0] + CARTE[1];
 const COULEURS = ["#1563FF", "#FFFFFF", "#A9C3FF"];
 
 /** Sur ordinateur, le scroll écrit les phrases sur cette distance, puis il fait avancer la transition. */
 const ECRITURE = 1300;
-const RETENUE = 1700;
+const RETENUE = 2200;
 
 type Mode = "immobile" | "ordinateur" | "telephone" | "libre";
 
@@ -154,20 +156,23 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
 
       const monte = 1 - SORTIE(borne((t - 0.2) / 0.95));
       const recul = LISSE(borne((t - CAMERA[0]) / CAMERA[1]));
-      const pres = 1 - recul;
       const pose = recul >= 1;
       grand.style.opacity = pose ? "0" : "1";
       grand.style.transform = `translate(${dx * recul}px, ${dy * recul + monte * hauteur * 0.08}px) scale(${1 - (1 - echelle) * recul})`;
       titre.style.opacity = pose ? "" : "0";
-      carte.style.transform = pose ? "" : `translateY(${pres * hauteur * 0.45}px) scale(${1 + 0.5 * pres})`;
-      carte.style.transformOrigin = "35% 0";
-      carte.style.opacity = recul > 0 ? "" : "0";
-      const arrive = pose ? "" : String(borne((recul - 0.6) / 0.4));
+
+      const texte = SORTIE(borne((t - TEXTE[0]) / TEXTE[1]));
       for (const e of [nom, phrase]) {
-        e.style.opacity = arrive;
-        e.style.transform = pose ? "" : `translateY(${pres * 62}px)`;
+        e.style.opacity = texte < 1 ? String(texte) : "";
+        e.style.transform = texte < 1 ? `translateY(${(1 - texte) * 40}px)` : "";
       }
-      for (const e of suivants) e.style.opacity = arrive;
+
+      const c = borne((t - CARTE[0]) / CARTE[1]);
+      const loin = 1 - SORTIE(c);
+      carte.style.opacity = c < 1 ? String(borne(c / 0.3)) : "";
+      carte.style.transform = c < 1 ? `translateY(${loin * hauteur * 0.35}px) scale(${1 + 0.2 * loin})` : "";
+      carte.style.transformOrigin = "35% 0";
+      for (const e of suivants) e.style.opacity = c < 1 ? String(borne((c - 0.6) / 0.4)) : "";
     };
 
     const horloge = { t: 0 };
@@ -184,9 +189,9 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
     const suivre = (fait: number) => {
       const d = fait * longueur();
       if (ordinateur) peindre(mots.current!, 0.6 + (FIN + 0.3) * borne(d / (ECRITURE - 150)), uneLigne);
-      const debut = ordinateur ? ECRITURE : longueur() * 0.14;
+      const debut = ordinateur ? ECRITURE : longueur() * 0.12;
       // Elle finit un peu avant que la page reparte, pour qu'on voie Services posé.
-      const vise = borne((d - debut) / (longueur() * (ordinateur ? 0.92 : 0.86) - debut)) * DUREE;
+      const vise = borne((d - debut) / (longueur() * (ordinateur ? 0.93 : 0.88) - debut)) * DUREE;
       if (ordinateur) {
         // Le scroll y est déjà adouci (ScrollSmoother).
         horloge.t = vise;
@@ -232,7 +237,7 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
           {COULEURS.map((c) => <path key={c} fill={c} />)}
         </svg>
       </div>
-      {!ordinateur && <div ref={reserve} className="h-[190svh]" />}
+      {!ordinateur && <div ref={reserve} className="h-[230svh]" />}
     </div>
   );
 }

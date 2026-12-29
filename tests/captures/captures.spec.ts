@@ -107,7 +107,7 @@ test("captures", async ({ page }, info) => {
     await page.mouse.wheel(0, 90);
     await page.waitForTimeout(60);
   }
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 16; i++) {
     await photo(page, a, `3-transition-${String(i + 1).padStart(2, "0")}`);
     await page.mouse.wheel(0, 130);
     await page.waitForTimeout(700);

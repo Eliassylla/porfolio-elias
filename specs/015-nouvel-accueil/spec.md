@@ -10,8 +10,8 @@ Le visiteur voit, dans cet ordre, et rien d'autre :
 
 1. **L'introduction**, qui se joue seule en 3 secondes. La page arrive en gris. Trois curseurs (Automatisations, Applications, Vidéos) tracent le titre, le texte et le bouton, puis partent.
 2. **Les deux phrases** : « Moins de tâches répétitives. » puis « Plus de temps pour vos clients. », écrites et effacées par un rond bleu qui devient leur point final.
-   Puis **la transition** : l'écran reste fixe, des carrés tombent du haut, « Services » est déjà derrière en grand, et la caméra recule jusqu'à la première carte. Services est en sombre, comme le bas de page.
-3. **Automatisation** : le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
+   Puis **la transition** : l'écran reste fixe, des carrés tombent du haut, « Services » est déjà derrière en grand, et la caméra recule : le titre se pose, puis « Automatisation » et sa phrase, puis la carte, en squelette. Services est en sombre, comme le bas de page.
+3. **Automatisation** : la carte attend en squelette d'être entière à l'écran ; la liste apparaît, le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
 4. **Application sur mesure** : le tableur devient une application, puis un clic note la relance.
 5. **Vidéo de lancement** : l'introduction de la vidéo ChatGPT d'Elias, avec un bouton pause.
 6. **Le bas de page**, réduit à « © 2026 Elias Sylla ».
@@ -41,6 +41,7 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 5. **Transition en carrés vers Services** : celle de l'étape 4 de sa vidéo ChatGPT, dans les bleus du site. C'est le scroll qui la fait avancer, dans les deux sens : rien ne part tout seul (demande d'Elias après essai sur son iPhone). La page est retenue pendant ce temps, sur téléphone aussi : cela remplace le scroll toujours libre choisi le 28.
 6. **Services en sombre** : le reste du site reste en clair.
 7. **Barre en haut sur téléphone** : comme la plupart des sites, et parce qu'elle couvrait le titre « Services ».
+8. **Ordre d'arrivée dans Services** : « Services », puis Automatisation et sa phrase, puis la carte. Elle reste en squelette jusqu'à être entière dans l'écran, et se joue seulement là. La carte Application attend aussi d'être entière.
 
 ![La transition](images/transition-services-telephone.jpg)
 
@@ -70,8 +71,8 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
    Alors le titre « Services » et la première carte sont à leur place, et remonter rend les phrases.
 5. **Un service se joue à son arrivée**
    Étant donné une carte de service hors de l'écran
-   Quand elle arrive à l'écran
-   Alors son animation démarre et finit sur l'image validée.
+   Quand elle est entière à l'écran
+   Alors son animation démarre, jamais avant, et finit sur l'image validée.
 6. **La vidéo se met en pause**
    Étant donné la vidéo en lecture
    Quand le visiteur appuie sur pause

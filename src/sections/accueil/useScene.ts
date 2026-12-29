@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -6,14 +6,16 @@ gsap.registerPlugin(useGSAP);
 
 /**
  * Une carte de service : son dessin est posé sur sa dernière image, `monter` la ramène au
- * début puis la rejoue. Elle démarre quand sa moitié est à l'écran, pour qu'on voie son début,
+ * début puis la rejoue. Elle attend sur sa première image d'être entière à l'écran, se joue,
  * et reste sur sa fin.
- * `retenue` la garde sur sa première image.
+ * `retenue` la fait attendre encore, même entière.
  * Avec moins d'animations, on garde la dernière image.
  */
 export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc) => void, options: { immobile: boolean; variante: string; retenue?: boolean }) {
   const carte = useRef<HTMLDivElement>(null);
   const { immobile, variante, retenue = false } = options;
+  const attendre = useRef(retenue);
+  const essayer = useRef(() => {});
 
   useGSAP(
     () => {
@@ -35,7 +37,7 @@ export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.Selector
         : undefined;
       const tl = gsap.timeline({
         paused: true,
-        onStart: () => { service.dataset.etat = "joue"; reflet?.play(); },
+        onStart: () => { service.dataset.etat = "joue"; },
         onComplete: () => { service.dataset.etat = "fini"; reflet?.kill(); },
       });
       monter(tl, q);
@@ -44,18 +46,34 @@ export function useScene(monter: (tl: gsap.core.Timeline, q: gsap.utils.Selector
         tl.progress(1);
         return;
       }
-      if (retenue) return;
-      // On regarde l'écran, pas une position calculée : la page est retenue avant les cartes.
-      const ecran = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
+      let entiere = false;
+      essayer.current = () => {
+        if (!entiere || attendre.current) return;
         ecran.disconnect();
         tl.play();
-      }, { rootMargin: "0px 0px -22% 0px", threshold: 0.5 });
+      };
+      // Une carte plus haute que l'écran (téléphone couché) ne sera jamais entière : on prend ce qui peut l'être.
+      const seuil = Math.min(0.98, (0.9 * window.innerHeight) / racine.offsetHeight);
+      // On regarde l'écran, pas une position calculée : la page est retenue avant les cartes.
+      const ecran = new IntersectionObserver((releves) => {
+        const e = releves[releves.length - 1];
+        reflet?.paused(!e.isIntersecting);
+        entiere = e.intersectionRatio >= seuil;
+        essayer.current();
+      }, { threshold: [0, seuil] });
       ecran.observe(racine);
-      return () => ecran.disconnect();
+      return () => {
+        ecran.disconnect();
+        essayer.current = () => {};
+      };
     },
-    { scope: carte, dependencies: [immobile, variante, retenue], revertOnUpdate: true },
+    { scope: carte, dependencies: [immobile, variante], revertOnUpdate: true },
   );
+
+  useEffect(() => {
+    attendre.current = retenue;
+    essayer.current();
+  }, [retenue]);
 
   return carte;
 }

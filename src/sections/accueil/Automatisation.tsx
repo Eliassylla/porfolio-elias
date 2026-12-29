@@ -16,6 +16,9 @@ const OUTILS: { logo: NomLogo; fait: string; detail: string }[] = [
   { logo: "slack", fait: "Équipe prévenue", detail: "1 message" },
 ];
 
+/** Avant, la carte attend en squelette ; à cet instant, la liste est lisible. */
+const LISTE_PRETE = 0.6;
+
 const TEL = {
   L: 350, H: 362, titre: [22, 54, 19.5], y0: 122, pas: 76, logoX: 37, logoPas: 24, r: 17, logo: 13.5, nomX: 110, corps: 16,
   inter: { x: 284, l: 44, h: 26, off: 297, on: 315, r: 10.5, halo: [279, 104, 54, 36] }, depart: [236, 300], cible: [312, 124], curseur: 0.68,
@@ -77,19 +80,24 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
     gsap.set(q(".outils"), { autoAlpha: 0 });
     gsap.set(q(caches.join(",")), { autoAlpha: 0 });
     gsap.set(q("[class^=sq-]"), { autoAlpha: 1 });
+    gsap.set(q("[class^=rang-]"), { autoAlpha: 0 });
     gsap.set(q(".curseur"), { x: m.depart[0], y: m.depart[1], autoAlpha: 0 });
-    tl.to(q(".curseur"), { autoAlpha: 1, duration: 0.25 }, 0.25)
-      .to(q(".curseur"), { x: m.cible[0], y: m.cible[1], duration: 0.85, ease: "power3.inOut" }, 0.35)
+    // Le squelette laisse place à la liste, ligne après ligne.
+    [0, 1, 2, 3].forEach((i) => {
+      tl.to(q(`.sq-rang-${i}`), { autoAlpha: 0, duration: 0.25 }, 0.2 + i * 0.1).to(q(`.rang-${i}`), { autoAlpha: 1, duration: 0.3 }, 0.2 + i * 0.1);
+    });
+    tl.to(q(".curseur"), { autoAlpha: 1, duration: 0.25 }, LISTE_PRETE + 0.25)
+      .to(q(".curseur"), { x: m.cible[0], y: m.cible[1], duration: 0.85, ease: "power3.inOut" }, LISTE_PRETE + 0.35)
       // Le clic : l'interrupteur bascule sous le curseur.
-      .fromTo(q(".halo"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 1.25)
-      .to(q(".halo"), { autoAlpha: 0, duration: 0.35 }, 1.6)
-      .fromTo(q(".piste"), { attr: { fill: "#D3D3DC" } }, { attr: { fill: BLEU }, duration: 0.25 }, 1.28)
-      .fromTo(q(".bouton"), { attr: { cx: m.inter.off } }, { attr: { cx: m.inter.on }, duration: 0.25, ease: "power2.out" }, 1.28)
+      .fromTo(q(".halo"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, LISTE_PRETE + 1.25)
+      .to(q(".halo"), { autoAlpha: 0, duration: 0.35 }, LISTE_PRETE + 1.6)
+      .fromTo(q(".piste"), { attr: { fill: "#D3D3DC" } }, { attr: { fill: BLEU }, duration: 0.25 }, LISTE_PRETE + 1.28)
+      .fromTo(q(".bouton"), { attr: { cx: m.inter.off } }, { attr: { cx: m.inter.on }, duration: 0.25, ease: "power2.out" }, LISTE_PRETE + 1.28)
       // La liste laisse place aux trois outils en squelette.
-      .to(q(".liste"), { autoAlpha: 0, duration: 0.35 }, 2.05)
-      .to(q(".outils"), { autoAlpha: 1, duration: 0.35 }, 2.1);
+      .to(q(".liste"), { autoAlpha: 0, duration: 0.35 }, LISTE_PRETE + 2.05)
+      .to(q(".outils"), { autoAlpha: 1, duration: 0.35 }, LISTE_PRETE + 2.1);
     [0, 1, 2].forEach((i) => {
-      const t = 2.6 + i * 1.05;
+      const t = LISTE_PRETE + 2.6 + i * 1.05;
       tl.to(q(`.sq-logo-${i}`), { autoAlpha: 0, duration: 0.25 }, t)
         .to(q(`.logo-${i}`), { autoAlpha: 1, duration: 0.25 }, t)
         .fromTo(q(`.tour-${i}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, t)
@@ -120,25 +128,37 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
         {!immobile && (
           <g className="liste">
             <Carte l={m.L} h={m.H} />
-            <Texte x={m.titre[0]} y={m.titre[1]} t="Vos automatisations" corps={m.titre[2]} graisse={600} />
+            <Squelette className="sq-rang-0 opacity-0" lueur={lueur} blocs={[[m.titre[0], m.titre[1] - 16, m.titre[2] * 8.4, 17, 8.5]]} />
+            <g className="rang-0"><Texte x={m.titre[0]} y={m.titre[1]} t="Vos automatisations" corps={m.titre[2]} graisse={600} /></g>
             {LISTE.map(({ logos, nom }, i) => {
               const y = m.y0 + i * m.pas;
               const { inter } = m;
               return (
                 <g key={nom}>
-                  {logos.map((logo, j) => (
-                    <g key={logo}>
-                      <circle cx={m.logoX + j * m.logoPas} cy={y} r={m.r} fill="#fff" />
-                      <circle cx={m.logoX + j * m.logoPas} cy={y} r={m.r - 2.2} fill="#EFEFF3" />
-                      <Logo nom={logo} cx={m.logoX + j * m.logoPas} cy={y} taille={m.logo} />
-                    </g>
-                  ))}
-                  <Texte x={m.nomX} y={y + m.corps * 0.35} t={nom} corps={m.corps} graisse={500} />
-                  {i === 0 && (
-                    <rect className="halo" x={inter.halo[0]} y={inter.halo[1]} width={inter.halo[2]} height={inter.halo[3]} rx={inter.halo[3] / 2} fill="#D6E2FF" />
-                  )}
-                  <rect className={i === 0 ? "piste" : undefined} x={inter.x} y={y - inter.h / 2} width={inter.l} height={inter.h} rx={inter.h / 2} fill={BLEU} />
-                  <circle className={i === 0 ? "bouton" : undefined} cx={inter.on} cy={y} r={inter.r} fill="#fff" />
+                  <Squelette
+                    className={`sq-rang-${i + 1} opacity-0`}
+                    lueur={lueur}
+                    blocs={[
+                      [m.logoX - m.r + 2, y - m.r + 2, (logos.length - 1) * m.logoPas + 2 * m.r - 4, 2 * m.r - 4, m.r - 2],
+                      [m.nomX, y - 7, nom.length * m.corps * 0.5, 14, 7],
+                      [inter.x, y - inter.h / 2, inter.l, inter.h, inter.h / 2],
+                    ]}
+                  />
+                  <g className={`rang-${i + 1}`}>
+                    {logos.map((logo, j) => (
+                      <g key={logo}>
+                        <circle cx={m.logoX + j * m.logoPas} cy={y} r={m.r} fill="#fff" />
+                        <circle cx={m.logoX + j * m.logoPas} cy={y} r={m.r - 2.2} fill="#EFEFF3" />
+                        <Logo nom={logo} cx={m.logoX + j * m.logoPas} cy={y} taille={m.logo} />
+                      </g>
+                    ))}
+                    <Texte x={m.nomX} y={y + m.corps * 0.35} t={nom} corps={m.corps} graisse={500} />
+                    {i === 0 && (
+                      <rect className="halo" x={inter.halo[0]} y={inter.halo[1]} width={inter.halo[2]} height={inter.halo[3]} rx={inter.halo[3] / 2} fill="#D6E2FF" />
+                    )}
+                    <rect className={i === 0 ? "piste" : undefined} x={inter.x} y={y - inter.h / 2} width={inter.l} height={inter.h} rx={inter.h / 2} fill={BLEU} />
+                    <circle className={i === 0 ? "bouton" : undefined} cx={inter.on} cy={y} r={inter.r} fill="#fff" />
+                  </g>
                 </g>
               );
             })}
