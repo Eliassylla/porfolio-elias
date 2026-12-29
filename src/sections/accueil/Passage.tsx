@@ -194,6 +194,7 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
   const voile = useRef<HTMLDivElement>(null);
   const grandTitre = useRef<HTMLParagraphElement>(null);
   const methode = useRef<HTMLElement>(null);
+  const agrandissement = useRef<ScrollTrigger | null>(null);
   const [ouverte, setOuverte] = useState(false);
   const { cadre: papier, mots, bouton, figer } = useBoucle(!ordinateur, uneLigne);
 
@@ -301,9 +302,11 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         // Mesurée une image plus tard : le navigateur décale d'abord la page lui-même, puis
         // ScrollSmoother annule ce décalage et laisse en bas une carte qui dépasse à peine.
         requestAnimationFrame(() => {
+          const doux = ScrollSmoother.get();
           const { top, bottom } = bouton.getBoundingClientRect();
-          // Pour la vidéo, il a déjà centré le bouton lui-même : on revient à la carte.
-          if (ScrollSmoother.get() && (cible !== bouton || top < 0 || bottom > window.innerHeight)) centrer(cible);
+          // Pour la vidéo, il a centré le bouton lui-même et déjà lancé l'agrandissement : on revient juste avant.
+          if (doux && cible !== bouton) doux.scrollTop(agrandissement.current!.start);
+          else if (doux && (top < 0 || bottom > window.innerHeight)) centrer(cible);
         });
         return;
       }
@@ -412,7 +415,7 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
     };
     // Le début laisse la carte entière à l'écran, et la fin laisse « Méthode » se poser avant que la page reparte.
     const place = (progress: number) => borne((progress - 0.06) / 0.89);
-    ScrollTrigger.create({
+    agrandissement.current = ScrollTrigger.create({
       ...(ordinateur
         ? { trigger: racine, start: "bottom bottom", end: () => `+=${longueur()}`, pin: racine }
         : { start: debut, end: () => debut() + longueur() }),
