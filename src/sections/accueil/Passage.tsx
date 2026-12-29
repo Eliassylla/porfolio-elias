@@ -179,7 +179,8 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
     const poser = () => {
       rendre(horloge.t);
       figer(horloge.t > 0);
-      if (horloge.t >= DUREE) setOuverte(true);
+      // La carte ralentit en se posant : à l'œil, elle est arrivée un peu avant la fin.
+      if (horloge.t >= DUREE - 0.15) setOuverte(true);
     };
     mesurer();
     rendre(0);
