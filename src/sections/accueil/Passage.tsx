@@ -262,9 +262,12 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       const bouton = target as HTMLElement;
       if (feuille.contains(bouton) || !bouton.matches(":focus-visible")) return;
       if (horloge.t >= DUREE) {
-        // Avec le défilement adouci, une carte qui dépasse à peine passerait pour visible.
-        const { top, bottom } = bouton.getBoundingClientRect();
-        if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) requestAnimationFrame(() => centrer(bouton));
+        // Mesurée une image plus tard : le navigateur décale d'abord la page lui-même, puis
+        // ScrollSmoother annule ce décalage et laisse en bas une carte qui dépasse à peine.
+        requestAnimationFrame(() => {
+          const { top, bottom } = bouton.getBoundingClientRect();
+          if (ScrollSmoother.get() && (top < 0 || bottom > window.innerHeight)) centrer(bouton);
+        });
         return;
       }
       // Sa place une fois posé : la transition déplace encore les cartes.
