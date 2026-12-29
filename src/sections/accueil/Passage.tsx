@@ -191,12 +191,17 @@ function PassageRetenu({ ordinateur, uneLigne }: { ordinateur: boolean; uneLigne
       if (ordinateur) peindre(mots.current!, 0.6 + (FIN + 0.3) * borne(d / (ECRITURE - 150)), uneLigne);
       if (!partie && d >= depart()) partie = true;
       else if (partie && d < depart() - 80) partie = false;
-      else if (fait < 1) return;
-      // Le visiteur est déjà plus bas : on ne le fait pas attendre.
-      if (partie) {
-        figer(true);
-        transition.timeScale(fait === 1 ? 3 : 1).play();
-      } else transition.timeScale(1.6).reverse();
+      else if (!partie) return;
+      if (!partie) {
+        transition.timeScale(1.6).reverse();
+        return;
+      }
+      figer(true);
+      transition.timeScale(1).play();
+      // Elle se joue seule ; si le visiteur continue de descendre, elle avance avec lui, pour
+      // être finie quand la page repart.
+      const auMoins = borne((d - depart()) / ((longueur() - depart()) * 0.96));
+      if (transition.progress() < auMoins) transition.progress(auMoins);
     };
 
     ScrollTrigger.create({

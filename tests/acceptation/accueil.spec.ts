@@ -68,12 +68,14 @@ async function amener(page: Page, cible: Locator) {
   throw new Error("La cible n'arrive jamais à l'écran.");
 }
 
-/** Descend jusqu'à ce que la transition ait remplacé les phrases par Services. */
+/** Descend jusqu'aux premiers carrés, puis regarde la transition remplacer les phrases par Services. */
 async function passer(page: Page) {
   const phrases = page.getByTestId("phrases");
-  for (let i = 0; i < 60 && (await phrases.isVisible()); i++) {
-    await page.mouse.wheel(0, 150);
-    await page.waitForTimeout(120);
+  await phrases.waitFor({ state: "attached" });
+  const enPlace = () => phrases.evaluate((e) => getComputedStyle(e).visibility === "visible" && getComputedStyle(e).clipPath === "none");
+  for (let i = 0; i < 80 && (await enPlace()); i++) {
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(150);
   }
   await expect(phrases).toBeHidden({ timeout: 8_000 });
 }
@@ -225,6 +227,7 @@ test("10. Rien ne déborde, ne se chevauche ni n'est caché par la barre", async
   const titre = (await page.getByRole("heading", { level: 1, name: TITRE }).boundingBox())!;
   expect(titre.y).toBeGreaterThanOrEqual(barre.y + barre.height);
   await passer(page);
+  await expect(page.getByRole("heading", { level: 2, name: "Services" })).toHaveCSS("opacity", "1");
   const services = (await page.getByRole("heading", { level: 2, name: "Services" }).boundingBox())!;
   expect(services.y).toBeGreaterThanOrEqual(barre.y + barre.height);
   await parcourir(page);

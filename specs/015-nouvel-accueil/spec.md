@@ -2,22 +2,23 @@
 
 Chantier : https://github.com/Eliassylla/porfolio-elias/issues/15 · Date : 2026-12-28
 Intention : `intent.md`
-Statut : acceptée le 2026-12-29
+Statut : acceptée le 2026-12-29, modifiée le même jour après l'aperçu (décisions 4 à 7)
 
 ## Ce qui sera vrai à la fin
 
 Le visiteur voit, dans cet ordre, et rien d'autre :
 
 1. **L'introduction**, qui se joue seule en 3 secondes. La page arrive en gris. Trois curseurs (Automatisations, Applications, Vidéos) tracent le titre, le texte et le bouton, puis partent.
-2. **Les deux phrases** : « Moins de tâches répétitives. » puis « Plus de temps pour vos clients. »
+2. **Les deux phrases** : « Moins de tâches répétitives. » puis « Plus de temps pour vos clients. », écrites et effacées par un rond bleu qui devient leur point final.
+   Puis **la transition** : l'écran reste fixe, des carrés tombent du haut, « Services » est déjà derrière en grand, et la caméra recule jusqu'à la première carte. Services est en sombre, comme le bas de page.
 3. **Automatisation** : le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
 4. **Application sur mesure** : le tableur devient une application, puis un clic note la relance.
 5. **Vidéo de lancement** : l'introduction de la vidéo ChatGPT d'Elias, avec un bouton pause.
 6. **Le bas de page**, réduit à « © 2026 Elias Sylla ».
 
-La barre reste en haut sur ordinateur et flotte en bas sur téléphone. La photo ouvre la carte de présentation. « Réserver un appel » ouvre la réservation actuelle.
+La barre reste en haut, sur ordinateur comme sur téléphone. La photo ouvre la carte de présentation. « Réserver un appel » ouvre la réservation actuelle.
 
-Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, avec les mots de `trois-services-telephone`), les deux phrases (`scroll-deux-phrases-telephone`, `suite-deux-phrases-ordinateur`), les services (`trois-services-*`, `application-tableur-animation`) et la présentation (`trois-services-telephone`, `profil-carte-flottante-ordinateur`).
+Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, avec les mots de `trois-services-telephone`), les deux phrases (`phrases-en-boucle`), la transition (`transition-services-telephone`), les services (`trois-services-*`, `application-tableur-animation`) et la présentation (`trois-services-telephone`, `profil-carte-flottante-ordinateur`).
 
 ![Le nouvel accueil sur téléphone](images/trois-services-telephone.jpg)
 
@@ -33,6 +34,15 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
 1. **Projets** : « Projets » dans la barre et « Voir les projets » dans la carte sont cachés jusqu'à ce que la page existe.
 2. **Thème sombre** : le site reste en clair et le bouton du thème est caché, parce que le sombre n'a pas été dessiné.
 3. **Google et partage** : les textes reprennent les mots de l'introduction, sans agents IA, et l'image de partage montre la nouvelle introduction.
+
+## Décisions d'Elias après l'aperçu (2026-12-29)
+
+4. **La phrase se rejoue** : sur téléphone, la seconde s'efface et la première revient, en boucle. Un toucher met en pause, comme le demandent les règles d'accessibilité (WCAG 2.2.2). Sur ordinateur, c'est toujours le scroll qui écrit, dans les deux sens.
+5. **Transition en carrés vers Services** : celle de l'étape 4 de sa vidéo ChatGPT, dans les bleus du site. La page est retenue le temps de la transition, sur téléphone aussi : cela remplace le scroll toujours libre choisi le 28.
+6. **Services en sombre** : le reste du site reste en clair.
+7. **Barre en haut sur téléphone** : comme la plupart des sites, et parce qu'elle couvrait le titre « Services ».
+
+![La transition](images/transition-services-telephone.jpg)
 
 ## Points signalés
 
@@ -50,14 +60,14 @@ Visuels de référence, dans `images/` : l'introduction (`suite-intro-titre-*`, 
    Étant donné l'accueil ouvert
    Quand le visiteur descend jusqu'en bas
    Alors il voit l'introduction, les deux phrases, trois services et le bas de page, sans autre section, sans animation Notes et sans les mots « agent IA ».
-3. **Le scroll sur téléphone**
-   Étant donné un visiteur sur téléphone
-   Quand il fait glisser la page
-   Alors elle suit son doigt sans jamais se bloquer.
-4. **Le scroll sur ordinateur**
-   Étant donné un visiteur sur ordinateur
-   Quand il arrive aux deux phrases
-   Alors elles restent au centre le temps que la seconde remplace la première, puis la page continue.
+3. **Les phrases sur place**
+   Étant donné un visiteur sur téléphone ou sur ordinateur
+   Quand il arrive aux deux phrases et continue de descendre
+   Alors elles restent en place le temps de la transition, puis la page repart.
+4. **Services arrive sur place**
+   Étant donné les phrases à l'écran
+   Quand la transition se termine
+   Alors le titre « Services » et la première carte sont à leur place, et remonter rend les phrases.
 5. **Un service se joue à son arrivée**
    Étant donné une carte de service hors de l'écran
    Quand elle arrive à l'écran
