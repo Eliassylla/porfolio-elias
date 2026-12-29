@@ -30,10 +30,11 @@ export function Video({ immobile }: { immobile: boolean }) {
   }, [immobile]);
 
   const basculer = () => {
+    // Le bouton fait ce que son étiquette annonce, même si la vidéo vient de s'arrêter hors écran.
     const element = video.current!;
-    voulue.current = element.paused;
-    if (element.paused) element.play().catch(() => undefined);
-    else element.pause();
+    voulue.current = !enLecture;
+    if (enLecture) element.pause();
+    else element.play().catch(() => undefined);
   };
 
   return (
