@@ -3,6 +3,9 @@
 
 type Cible = Element[];
 
+/** De quoi sortir de la carte, sur tous les écrans. */
+export const HAUTEUR = 380;
+
 export function sortir(tl: gsap.core.Timeline, cibles: Cible[], hauteur: number, debut: number) {
   cibles.forEach((c, i) => tl.to(c, { y: `-=${hauteur}`, duration: 0.5, ease: "power3.in" }, debut + i * 0.05));
 }

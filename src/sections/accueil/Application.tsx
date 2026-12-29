@@ -1,9 +1,11 @@
 import { useId } from "react";
 import gsap from "gsap";
 import { BLEU, Carte, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte, type Bloc } from "./dessin";
+import { Messages } from "./Messages";
 import { Pause } from "./Pause";
 import { Postits } from "./Postits";
 import { entrer, sortir } from "./passage";
+import { raconterMessages, viderMessages } from "./rendezVous";
 import { raconterPostits, viderPostits } from "./suiviDevis";
 import { useScene } from "./useScene";
 
@@ -25,64 +27,41 @@ interface Tableur {
   /** Cellules surlignées, par « ligne-colonne » ; `note` porte la marque d'un commentaire. */
   teintes: Record<string, string>;
   note: string;
-  titre: string;
   fiches: Fiche[];
   /** La fiche que touche le dernier clic, et ce qu'il y note. */
   clic: number;
   apres: string;
 }
-const TABLEURS: Tableur[] = [
-  {
-    fichier: "suivi-clients-final-v3",
-    colonnes: ["Client", "Montant", "Statut"],
-    cellules: [
-      ["Dupont", "1200", "devis parti ?"],
-      ["MARTIN", "850 €", "à relancer !!"],
-      ["Leroy", "640", "voir Paul"],
-      ["Bernard", "2 400,00", "ok"],
-      ["Petit", "300 ?", "en cours"],
-    ],
-    teintes: { "0-2": JAUNE, "1-2": ROSE, "3-2": PALE, "4-1": JAUNE },
-    note: "2-2",
-    titre: "Clients",
-    fiches: [
-      { nom: "Dupont", detail: "1 200 €", statut: "Devis envoyé", ...BLEUTE },
-      { nom: "Martin", detail: "850 €", statut: "À relancer", ...ROUGE },
-      { nom: "Leroy", detail: "640 €", statut: "En attente", ...NEUTRE },
-      { nom: "Bernard", detail: "2 400 €", statut: "Payé", ...VERT },
-      { nom: "Petit", detail: "300 €", statut: "En cours", ...AMBRE },
-    ],
-    clic: 1,
-    apres: "Relancé",
-  },
-  {
-    fichier: "planning-copie-2",
-    colonnes: ["Chantier", "Jour", "Équipe"],
-    cellules: [
-      ["Rue Haute", "lundi", "Karim ?"],
-      ["MARCHÉ", "3/03", "en retard"],
-      ["Av. Foch", "mardi ?", "à confirmer"],
-      ["Quai Nord", "jeudi", "ok"],
-      ["Gare", "5 ou 6", "personne !!"],
-    ],
-    teintes: { "1-2": JAUNE, "3-2": PALE, "4-2": ROSE },
-    note: "0-2",
-    titre: "Chantiers",
-    fiches: [
-      { nom: "Rue Haute", detail: "Lundi 9 h", statut: "Prévu", ...BLEUTE },
-      { nom: "Marché", detail: "Mardi 8 h", statut: "En cours", ...AMBRE },
-      { nom: "Avenue Foch", detail: "Mardi 14 h", statut: "À confirmer", ...NEUTRE },
-      { nom: "Quai Nord", detail: "Jeudi 9 h", statut: "Terminé", ...VERT },
-      { nom: "Gare", detail: "Vendredi 8 h", statut: "À attribuer", ...ROUGE },
-    ],
-    clic: 2,
-    apres: "Confirmé",
-  },
-];
-/** Un tableur, des post-it, un autre tableur : l'outil de départ change d'un exemple à l'autre. */
-const EXEMPLES: (Tableur | "postits")[] = [TABLEURS[0], "postits", TABLEURS[1]];
+const TABLEUR: Tableur = {
+  fichier: "suivi-clients-final-v3",
+  colonnes: ["Client", "Montant", "Statut"],
+  cellules: [
+    ["Dupont", "1200", "devis parti ?"],
+    ["MARTIN", "850 €", "à relancer !!"],
+    ["Leroy", "640", "voir Paul"],
+    ["Bernard", "2 400,00", "ok"],
+    ["Petit", "300 ?", "en cours"],
+  ],
+  teintes: { "0-2": JAUNE, "1-2": ROSE, "3-2": PALE, "4-1": JAUNE },
+  note: "2-2",
+  fiches: [
+    { nom: "Dupont", detail: "1 200 €", statut: "Devis envoyé", ...BLEUTE },
+    { nom: "Martin", detail: "850 €", statut: "À relancer", ...ROUGE },
+    { nom: "Leroy", detail: "640 €", statut: "En attente", ...NEUTRE },
+    { nom: "Bernard", detail: "2 400 €", statut: "Payé", ...VERT },
+    { nom: "Petit", detail: "300 €", statut: "En cours", ...AMBRE },
+  ],
+  clic: 1,
+  apres: "Relancé",
+};
+/** L'outil de départ change d'un exemple à l'autre ; `titre` est celui de l'application qu'il devient. */
+const EXEMPLES = [
+  { depart: "tableur", titre: "Clients" },
+  { depart: "postits", titre: "Devis" },
+  { depart: "messages", titre: "Rendez-vous" },
+] as const;
 /** Les longueurs du premier exemple, pour le squelette d'attente. */
-const LONGUEURS = TABLEURS[0].fiches.map((f) => f.statut.length);
+const LONGUEURS = TABLEUR.fiches.map((f) => f.statut.length);
 
 /** Avant, la carte attend en squelette ; à cet instant, le tableur est lisible. */
 const TABLEUR_PRET = 1.2;
@@ -109,10 +88,10 @@ function Pastille({ x, y, t, encre, fond, corps, className }: { x: number; y: nu
   );
 }
 
-interface OutilProps { tableur: Tableur; m: typeof TEL; centre: (i: number) => number; immobile: boolean }
+interface OutilProps { m: typeof TEL; centre: (i: number) => number; immobile: boolean }
 /** Le tableur, et les fiches qu'il devient. */
-function Outil({ tableur, m, centre, immobile }: OutilProps) {
-  const { fichier, colonnes, cellules, teintes, note, fiches, clic, apres } = tableur;
+function Outil({ m, centre, immobile }: OutilProps) {
+  const { fichier, colonnes, cellules, teintes, note, fiches, clic, apres } = TABLEUR;
   const [yLettres, yEntete, yLignes] = m.y;
   const traits = (y: number, h: number) => m.cols.slice(0, 3).map((x) => <rect key={x} x={x} y={y} width="1" height={h} fill={GRILLE} />);
   return (
@@ -208,9 +187,10 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
 
   const { carte, exemple, enPause, basculer } = useScene(
     (tl, q, { exemple: n, premiere }) => {
-      const choix = EXEMPLES[n];
-      if (choix === "postits") return raconterPostits(tl, q, tel);
-      const [cx, cy] = m.curseurFeuille, fx = m.fin[0], fy = centre(choix.clic) + m.fin[1];
+      const { depart } = EXEMPLES[n];
+      if (depart === "postits") return raconterPostits(tl, q, tel);
+      if (depart === "messages") return raconterMessages(tl, q, tel);
+      const [cx, cy] = m.curseurFeuille, fx = m.fin[0], fy = centre(TABLEUR.clic) + m.fin[1];
       const t = TABLEUR_PRET;
       gsap.set(q(".avant"), { autoAlpha: 1 });
       gsap.set(q(".tete, [class^=rond-], [class^=textes-], [class^=pastille-], .apres, .selection"), { autoAlpha: 0 });
@@ -248,7 +228,7 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
       });
       // On s'en sert tout de suite : un clic change un statut.
       const u = t + 4.3;
-      tl.set(q(".curseur"), { x: fx - 70, y: fy + (choix.clic > 2 ? -90 : 90) }, u)
+      tl.set(q(".curseur"), { x: fx - 70, y: fy + 90 }, u)
         .to(q(".curseur"), { autoAlpha: 1, duration: 0.2 }, u + 0.1)
         .to(q(".curseur"), { x: fx, y: fy, duration: 0.6, ease: "power3.inOut" }, u + 0.15)
         .to(q(".curseur"), { scale: 0.86, duration: 0.1, repeat: 1, yoyo: true, transformOrigin: "0 0" }, u + 0.85)
@@ -257,14 +237,15 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
     },
     // Les fiches laissent la place, de haut en bas.
     (tl, q, { exemple: n, debut }) => {
-      if (EXEMPLES[n] === "postits") return viderPostits(tl, q, debut);
+      const { depart } = EXEMPLES[n];
+      if (depart === "postits") return viderPostits(tl, q, debut);
+      if (depart === "messages") return viderMessages(tl, q, debut);
       tl.to(q(".curseur"), { autoAlpha: 0, duration: 0.25 }, debut);
       sortir(tl, [".tete", ...[0, 1, 2, 3, 4].map((i) => `.ligne-${i}`)].map((c) => q(c)), m.H, debut);
     },
     { immobile, retenue, exemples: EXEMPLES.length },
   );
-  const choix = EXEMPLES[exemple];
-  const tableur = choix === "postits" ? null : choix;
+  const { depart, titre } = EXEMPLES[exemple];
 
   return (
     <div ref={carte} className="relative">
@@ -281,7 +262,7 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
             blocs={tel ? [[22, 38, 96, 18, 9], [291, 27, 38, 38, 19]] : [[40, 38, 110, 20, 10], [680, 26, 40, 40, 20]]}
           />
           <g className="tete">
-            <Texte x={m.titre[0]} y={m.titre[1]} t={tableur?.titre ?? "Devis"} corps={m.titre[2]} graisse={600} />
+            <Texte x={m.titre[0]} y={m.titre[1]} t={titre} corps={m.titre[2]} graisse={600} />
             <circle cx={m.plus[0]} cy={m.plus[1]} r={m.plus[2]} fill={BLEU} />
             <Icone nom="plus" cx={m.plus[0]} cy={m.plus[1]} taille={18} fill="#fff" />
           </g>
@@ -291,10 +272,12 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
               <Squelette className={`sq-pastille-${i} opacity-0`} lueur={`${id}l`} blocs={[[m.droite - largeur(i), centre(i) - 14, largeur(i), 28, 14]]} />
             </g>
           ))}
-          {tableur ? <Outil key={exemple} {...{ tableur, m, centre, immobile }} /> : <Postits tel={tel} />}
+          {depart === "tableur" && <Outil {...{ m, centre, immobile }} />}
+          {depart === "postits" && <Postits tel={tel} />}
+          {depart === "messages" && <Messages tel={tel} />}
         </g>
         {!immobile && <rect x=".75" y=".75" width={m.L - 1.5} height={m.H - 1.5} rx="28" fill="none" stroke="#E6E6EC" strokeWidth="1.5" />}
-        <Curseur x={m.fin[0]} y={centre(TABLEURS[0].clic) + m.fin[1]} />
+        <Curseur x={m.fin[0]} y={centre(TABLEUR.clic) + m.fin[1]} />
       </svg>
       {!immobile && <Pause nom="Application sur mesure" enPause={enPause} basculer={basculer} />}
     </div>

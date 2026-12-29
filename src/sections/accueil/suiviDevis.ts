@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import { sortir } from "./passage";
+import { HAUTEUR, sortir } from "./passage";
 
 type Teinte = { encre: string; fond: string };
 export const COLONNES: { nom: string; teinte: Teinte }[] = [
@@ -40,9 +40,6 @@ function coin([x, y, l, h, angle]: Pose) {
   const a = (angle * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return { x: x + l / 2 - (c * l) / 2 + (s * h) / 2, y: y + h / 2 - (s * l) / 2 - (c * h) / 2, rotation: angle };
 }
-
-/** De quoi sortir de la carte, sur tous les écrans. */
-const HAUTEUR = 380;
 
 /** Les post-it arrivent, puis chacun file dans sa colonne et devient un devis ; le curseur en glisse un dans « Signé ». */
 export function raconterPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, tel: boolean) {

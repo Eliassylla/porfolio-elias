@@ -83,7 +83,12 @@ plus dans les fenêtres courantes. Sur téléphone, vu à 500 de large ; contras
 ## Des post-it à un suivi de devis
 
 Vu dans l'aperçu à 500 et 1440 de large : les cinq post-it se collent, filent dans leur colonne, puis
-le curseur glisse Dupont dans « Signé ». Les deux tableurs tournent toujours, avant et après.
+le curseur glisse Dupont dans « Signé ».
+
+## Sortir par le haut, entrer par le bas
+
+Vu dans l'aperçu à 500 et 1440 de large : la liste sort ligne après ligne, la carte se vide, les
+post-it montent du bas et se posent. Rien ne dépasse de la carte.
 
 ## Relecture
 
