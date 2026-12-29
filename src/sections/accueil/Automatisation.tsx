@@ -145,7 +145,7 @@ export function Automatisation({ tel, immobile, retenue }: { tel: boolean; immob
       });
     },
     // Les logos rentrent dans leur ligne, qui se coche ; après la dernière, la liste se recharge en squelette.
-    (tl, q, t) => {
+    (tl, q, { debut: t }) => {
       const y = yLigne(exemple);
       tl.set(q(".interrupteur, .nom-rang"), { autoAlpha: 0 }, t)
         .set(q(".fait"), { autoAlpha: 1 }, t)

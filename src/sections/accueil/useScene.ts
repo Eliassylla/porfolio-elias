@@ -4,7 +4,14 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
-type Dessiner = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, debut: number, exemple: number) => void;
+interface Moment {
+  /** L'instant où commence ce morceau de l'animation. */
+  debut: number;
+  exemple: number;
+  /** Seule la première fois part du squelette d'attente. */
+  premiere: boolean;
+}
+type Dessiner = (tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, moment: Moment) => void;
 
 /** Le temps de lire le résultat avant que la carte ne se recharge. */
 const LECTURE = 2.4;
@@ -19,7 +26,7 @@ interface Options {
 
 /**
  * Une carte de service. Elle attend en squelette d'être entière à l'écran, puis enchaîne ses
- * exemples sans fin : `raconter` joue l'exemple, `vider` le ramène au squelette du suivant.
+ * exemples sans fin : `raconter` joue l'exemple, `vider` fait place au suivant.
  * Elle s'arrête hors de l'écran, et un toucher la met en pause.
  * Avec moins d'animations, on garde la dernière image du premier exemple.
  */
@@ -27,6 +34,7 @@ export function useScene(raconter: Dessiner, vider: Dessiner, { immobile, exempl
   const carte = useRef<HTMLDivElement>(null);
   const [exemple, setExemple] = useState(0);
   const [enPause, setEnPause] = useState(false);
+  const dejaJouee = useRef(false);
   const scene = useRef<gsap.core.Timeline | null>(null);
   const reflet = useRef<gsap.core.Tween | null>(null);
   const etat = useRef({ retenue, lancee: false, visible: false, entiere: false, voulue: true });
@@ -47,10 +55,14 @@ export function useScene(raconter: Dessiner, vider: Dessiner, { immobile, exempl
       }
       const q = gsap.utils.selector(carte);
       const tl = gsap.timeline({ paused: true, onStart: () => { service.dataset.etat = "joue"; } });
-      raconter(tl, q, 0, exemple);
+      const moment = { exemple, premiere: !dejaJouee.current };
+      raconter(tl, q, { ...moment, debut: 0 });
       tl.call(() => { service.dataset.etat = "fini"; }, [], tl.duration());
-      vider(tl, q, tl.duration() + LECTURE, exemple);
-      tl.call(() => setExemple((i) => (i + 1) % exemples), [], tl.duration());
+      vider(tl, q, { ...moment, debut: tl.duration() + LECTURE });
+      tl.call(() => {
+        dejaJouee.current = true;
+        setExemple((i) => (i + 1) % exemples);
+      }, [], tl.duration());
       scene.current = tl;
       regler();
       return () => { scene.current = null; };

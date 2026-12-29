@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { BLEU, Carte, Curseur, GRIS, Icone, Logo, Lueur, Squelette, Texte, type Bloc } from "./dessin";
 import { Pause } from "./Pause";
 import { Postits } from "./Postits";
+import { entrer, sortir } from "./passage";
 import { raconterPostits, viderPostits } from "./suiviDevis";
 import { useScene } from "./useScene";
 
@@ -80,7 +81,7 @@ const TABLEURS: Tableur[] = [
 ];
 /** Un tableur, des post-it, un autre tableur : l'outil de départ change d'un exemple à l'autre. */
 const EXEMPLES: (Tableur | "postits")[] = [TABLEURS[0], "postits", TABLEURS[1]];
-/** Le squelette garde les longueurs du premier exemple : il ne bouge pas d'un exemple à l'autre. */
+/** Les longueurs du premier exemple, pour le squelette d'attente. */
 const LONGUEURS = TABLEURS[0].fiches.map((f) => f.statut.length);
 
 /** Avant, la carte attend en squelette ; à cet instant, le tableur est lisible. */
@@ -108,9 +109,9 @@ function Pastille({ x, y, t, encre, fond, corps, className }: { x: number; y: nu
   );
 }
 
-interface OutilProps { tableur: Tableur; m: typeof TEL; id: string; centre: (i: number) => number; immobile: boolean }
+interface OutilProps { tableur: Tableur; m: typeof TEL; centre: (i: number) => number; immobile: boolean }
 /** Le tableur, et les fiches qu'il devient. */
-function Outil({ tableur, m, id, centre, immobile }: OutilProps) {
+function Outil({ tableur, m, centre, immobile }: OutilProps) {
   const { fichier, colonnes, cellules, teintes, note, fiches, clic, apres } = tableur;
   const [yLettres, yEntete, yLignes] = m.y;
   const traits = (y: number, h: number) => m.cols.slice(0, 3).map((x) => <rect key={x} x={x} y={y} width="1" height={h} fill={GRILLE} />);
@@ -119,7 +120,7 @@ function Outil({ tableur, m, id, centre, immobile }: OutilProps) {
       {fiches.map((c, i) => {
         const y = centre(i);
         return (
-          <g key={i}>
+          <g key={i} className={`ligne-${i}`}>
             <g className={`rond-${i}`}>
               <circle cx={m.rond[0]} cy={y} r={m.rond[1]} fill={RONDS[i]} />
               <Texte x={m.rond[0]} y={y + 5.2} t={c.nom[0]} corps={15} graisse={600} ancre="middle" />
@@ -137,7 +138,7 @@ function Outil({ tableur, m, id, centre, immobile }: OutilProps) {
         );
       })}
       {!immobile && (
-        <g clipPath={`url(#${id}c)`}>
+        <>
           <g className="entete">
             <Logo nom="sheets" cx={m.logo[0]} cy={m.logo[1]} taille={m.logo[2]} />
             <Texte x={m.fichier[0]} y={m.fichier[1]} t={fichier} corps={m.fichier[2]} graisse={500} />
@@ -159,7 +160,7 @@ function Outil({ tableur, m, id, centre, immobile }: OutilProps) {
           {cellules.map((ligne, i) => {
             const y = yLignes + i * m.h;
             return (
-              <g key={i}>
+              <g key={i} className={`rangee-${i}`}>
                 <g className={`grille-${i}`}>
                   <rect x="0" y={y} width={m.cols[0]} height={m.h} fill={BORD} />
                   {ligne.map((_, j) => teintes[`${i}-${j}`] && (
@@ -186,7 +187,7 @@ function Outil({ tableur, m, id, centre, immobile }: OutilProps) {
             <rect className="plage-lignes" x="0" y={yLignes} width={m.cols[0]} fillOpacity=".14" />
             <rect className="plage" x={m.cols[0] + 0.5} y={yLignes + 0.5} fillOpacity=".06" stroke={BLEU} strokeWidth="2.2" />
           </g>
-        </g>
+        </>
       )}
     </>
   );
@@ -206,20 +207,26 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
   };
 
   const { carte, exemple, enPause, basculer } = useScene(
-    (tl, q, _, n) => {
+    (tl, q, { exemple: n, premiere }) => {
       const choix = EXEMPLES[n];
       if (choix === "postits") return raconterPostits(tl, q, tel);
       const [cx, cy] = m.curseurFeuille, fx = m.fin[0], fy = centre(choix.clic) + m.fin[1];
       const t = TABLEUR_PRET;
-      gsap.set(q("[class^=sq-], .avant"), { autoAlpha: 1 });
-      gsap.set(q(".entete, [class^=grille-], [class^=cellules-], .tete, [class^=rond-], [class^=textes-], [class^=pastille-], .apres, .selection"), { autoAlpha: 0 });
+      gsap.set(q(".avant"), { autoAlpha: 1 });
+      gsap.set(q(".tete, [class^=rond-], [class^=textes-], [class^=pastille-], .apres, .selection"), { autoAlpha: 0 });
       gsap.set(q(".curseur"), { x: m.cols[0] + 8, y: yLignes + 8, autoAlpha: 0 });
-      // Le fichier arrive : sa grille remplace le squelette, ligne après ligne.
-      tl.to(q(".sq-tete"), { autoAlpha: 0, duration: 0.2 }, 0.2).to(q(".entete"), { autoAlpha: 1, duration: 0.25 }, 0.25);
-      [0, 1, 2, 3, 4].forEach((i) => {
-        tl.to(q(`.sq-fiche-${i}, .sq-pastille-${i}`), { autoAlpha: 0, duration: 0.18 }, 0.3 + i * 0.11)
-          .to(q(`.grille-${i}, .cellules-${i}`), { autoAlpha: 1, duration: 0.25 }, 0.38 + i * 0.11);
-      });
+      gsap.set(q("[class^=sq-]"), { autoAlpha: premiere ? 1 : 0 });
+      gsap.set(q(".entete, [class^=grille-], [class^=cellules-]"), { autoAlpha: premiere ? 0 : 1 });
+      if (premiere) {
+        // La carte attendait en squelette : la grille le remplace, ligne après ligne.
+        tl.to(q(".sq-tete"), { autoAlpha: 0, duration: 0.2 }, 0.2).to(q(".entete"), { autoAlpha: 1, duration: 0.25 }, 0.25);
+        [0, 1, 2, 3, 4].forEach((i) => {
+          tl.to(q(`.sq-fiche-${i}, .sq-pastille-${i}`), { autoAlpha: 0, duration: 0.18 }, 0.3 + i * 0.11)
+            .to(q(`.grille-${i}, .cellules-${i}`), { autoAlpha: 1, duration: 0.25 }, 0.38 + i * 0.11);
+        });
+      } else {
+        entrer(tl, [".entete", ...[0, 1, 2, 3, 4].map((i) => `.rangee-${i}`)].map((c) => q(c)), m.H, 0);
+      }
       tl.to(q(".curseur"), { autoAlpha: 1, duration: 0.2 }, t + 0.3)
         // Le curseur sélectionne tout le tableau.
         .set(q(".selection"), { autoAlpha: 1 }, t + 0.55)
@@ -237,9 +244,7 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
           .to(q(`.cellules-${i}`), { autoAlpha: 0, x: 12, duration: 0.2, ease: "power1.in" }, d)
           .fromTo(q(`.rond-${i}`), { scale: 0.4, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "power2.out" }, d + 0.15)
           .fromTo(q(`.textes-${i}`), { x: -16 }, { autoAlpha: 1, x: 0, duration: 0.35, ease: "power2.out" }, d + 0.18)
-          .fromTo(q(`.sq-pastille-${i}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, immediateRender: false }, d + 0.18)
-          .to(q(`.sq-pastille-${i}`), { autoAlpha: 0, duration: 0.2 }, d + 0.6)
-          .to(q(`.pastille-${i}`), { autoAlpha: 1, duration: 0.25 }, d + 0.6);
+          .fromTo(q(`.pastille-${i}`), { scale: 0.5, transformOrigin: "50% 50%" }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(1.7)" }, d + 0.42);
       });
       // On s'en sert tout de suite : un clic change un statut.
       const u = t + 4.3;
@@ -250,11 +255,11 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
         .to(q(".avant"), { autoAlpha: 0, duration: 0.2 }, u + 0.95)
         .to(q(".apres"), { autoAlpha: 1, duration: 0.2 }, u + 0.95);
     },
-    // Les fiches redeviennent des blocs gris, prêts pour le fichier suivant.
-    (tl, q, t, n) => {
-      if (EXEMPLES[n] === "postits") return viderPostits(tl, q, t);
-      tl.to(q(".tete, [class^=rond-], [class^=textes-], [class^=pastille-], .apres, .curseur"), { autoAlpha: 0, duration: 0.25 }, t)
-        .to(q(".sq-tete, [class^=sq-fiche-], [class^=sq-pastille-]"), { autoAlpha: 1, duration: 0.25 }, t);
+    // Les fiches laissent la place, de haut en bas.
+    (tl, q, { exemple: n, debut }) => {
+      if (EXEMPLES[n] === "postits") return viderPostits(tl, q, debut);
+      tl.to(q(".curseur"), { autoAlpha: 0, duration: 0.25 }, debut);
+      sortir(tl, [".tete", ...[0, 1, 2, 3, 4].map((i) => `.ligne-${i}`)].map((c) => q(c)), m.H, debut);
     },
     { immobile, retenue, exemples: EXEMPLES.length },
   );
@@ -269,23 +274,25 @@ export function Application({ tel, immobile, retenue }: { tel: boolean; immobile
           <clipPath id={`${id}c`}><rect x="1.5" y="1.5" width={m.L - 3} height={m.H - 3} rx="27" /></clipPath>
         </defs>
         <Carte l={m.L} h={m.H} />
-        <Squelette
-          className="sq-tete opacity-0"
-          lueur={`${id}l`}
-          blocs={tel ? [[22, 38, 96, 18, 9], [291, 27, 38, 38, 19]] : [[40, 38, 110, 20, 10], [680, 26, 40, 40, 20]]}
-        />
-        <g className="tete">
-          <Texte x={m.titre[0]} y={m.titre[1]} t={tableur?.titre ?? "Devis"} corps={m.titre[2]} graisse={600} />
-          <circle cx={m.plus[0]} cy={m.plus[1]} r={m.plus[2]} fill={BLEU} />
-          <Icone nom="plus" cx={m.plus[0]} cy={m.plus[1]} taille={18} fill="#fff" />
-        </g>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <g key={i}>
-            <Squelette className={`sq-fiche-${i} opacity-0`} lueur={`${id}l`} blocs={blocsFiche(i)} />
-            <Squelette className={`sq-pastille-${i} opacity-0`} lueur={`${id}l`} blocs={[[m.droite - largeur(i), centre(i) - 14, largeur(i), 28, 14]]} />
+        <g clipPath={`url(#${id}c)`}>
+          <Squelette
+            className="sq-tete opacity-0"
+            lueur={`${id}l`}
+            blocs={tel ? [[22, 38, 96, 18, 9], [291, 27, 38, 38, 19]] : [[40, 38, 110, 20, 10], [680, 26, 40, 40, 20]]}
+          />
+          <g className="tete">
+            <Texte x={m.titre[0]} y={m.titre[1]} t={tableur?.titre ?? "Devis"} corps={m.titre[2]} graisse={600} />
+            <circle cx={m.plus[0]} cy={m.plus[1]} r={m.plus[2]} fill={BLEU} />
+            <Icone nom="plus" cx={m.plus[0]} cy={m.plus[1]} taille={18} fill="#fff" />
           </g>
-        ))}
-        {tableur ? <Outil key={exemple} {...{ tableur, m, id, centre, immobile }} /> : <Postits tel={tel} />}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i}>
+              <Squelette className={`sq-fiche-${i} opacity-0`} lueur={`${id}l`} blocs={blocsFiche(i)} />
+              <Squelette className={`sq-pastille-${i} opacity-0`} lueur={`${id}l`} blocs={[[m.droite - largeur(i), centre(i) - 14, largeur(i), 28, 14]]} />
+            </g>
+          ))}
+          {tableur ? <Outil key={exemple} {...{ tableur, m, centre, immobile }} /> : <Postits tel={tel} />}
+        </g>
         {!immobile && <rect x=".75" y=".75" width={m.L - 1.5} height={m.H - 1.5} rx="28" fill="none" stroke="#E6E6EC" strokeWidth="1.5" />}
         <Curseur x={m.fin[0]} y={centre(TABLEURS[0].clic) + m.fin[1]} />
       </svg>

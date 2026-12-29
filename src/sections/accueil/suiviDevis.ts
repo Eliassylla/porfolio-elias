@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { sortir } from "./passage";
 
 type Teinte = { encre: string; fond: string };
 export const COLONNES: { nom: string; teinte: Teinte }[] = [
@@ -40,21 +41,22 @@ function coin([x, y, l, h, angle]: Pose) {
   return { x: x + l / 2 - (c * l) / 2 + (s * h) / 2, y: y + h / 2 - (s * l) / 2 - (c * h) / 2, rotation: angle };
 }
 
-/** Les post-it se collent, puis chacun file dans sa colonne et devient un devis ; le curseur en glisse un dans « Signé ». */
+/** De quoi sortir de la carte, sur tous les écrans. */
+const HAUTEUR = 380;
+
+/** Les post-it arrivent, puis chacun file dans sa colonne et devient un devis ; le curseur en glisse un dans « Signé ». */
 export function raconterPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, tel: boolean) {
   const m = tel ? TEL : ORDI;
   const place = ([c, r]: [number, number]) => ({ x: m.x[c], y: m.y + r * m.pas });
-  gsap.set(q("[class^=sq-]"), { autoAlpha: 1 });
-  gsap.set(q(".tete, .colonnes, .trou, .curseur, [class^=papier-], [class^=devis-]"), { autoAlpha: 0 });
-  tl.to(q("[class^=sq-]"), { autoAlpha: 0, duration: 0.25 }, 0.2);
+  gsap.set(q("[class^=sq-], .tete, .colonnes, .trou, .curseur, [class^=devis-]"), { autoAlpha: 0 });
   POSTITS.forEach((p, i) => {
     const pose = coin(tel ? p.tel : p.ordi);
-    const d = 0.35 + RANG[i] * 0.14;
-    gsap.set(q(`.papier-${i}`), { ...pose, svgOrigin: "0 0" });
-    tl.fromTo(q(`.papier-${i}`), { y: pose.y - 26, rotation: pose.rotation - 7 }, { y: pose.y, rotation: pose.rotation, duration: 0.45, ease: "power3.out" }, d)
-      .to(q(`.papier-${i}`), { autoAlpha: 1, duration: 0.18 }, d);
+    const elan = i % 2 ? 16 : -16;
+    gsap.set(q(`.papier-${i}`), { ...pose, svgOrigin: "0 0", autoAlpha: 1 });
+    // Ils montent du bas de la carte et se posent, un peu de travers.
+    tl.fromTo(q(`.papier-${i}`), { y: pose.y + HAUTEUR, rotation: pose.rotation + elan }, { y: pose.y, rotation: pose.rotation, duration: 0.85, ease: "back.out(1.15)" }, RANG[i] * 0.09);
   });
-  const t = 2.9;
+  const t = 2.6;
   tl.to(q(".tete, .colonnes"), { autoAlpha: 1, duration: 0.35 }, t + 0.25);
   POSTITS.forEach((p, i) => {
     // Sur téléphone, ceux du bas partent les premiers : ils libèrent la place des autres.
@@ -86,6 +88,7 @@ export function raconterPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFu
 }
 
 export function viderPostits(tl: gsap.core.Timeline, q: gsap.utils.SelectorFunc, t: number) {
-  tl.to(q(".tete, .colonnes, [class^=papier-], .curseur"), { autoAlpha: 0, duration: 0.25 }, t)
-    .to(q("[class^=sq-]"), { autoAlpha: 1, duration: 0.25 }, t);
+  tl.to(q(".curseur"), { autoAlpha: 0, duration: 0.25 }, t);
+  // De haut en bas : l'en-tête, le premier rang, puis le second.
+  sortir(tl, [".tete", ".colonnes", ".papier-0", ".papier-2", ".papier-3", ".papier-1", ".papier-4"].map((c) => q(c)), HAUTEUR, t);
 }
