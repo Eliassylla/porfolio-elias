@@ -399,13 +399,18 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       mot.style.opacity = String(nait);
       mot.style.transform = `translate(${m.dx * pose}px, ${m.dy * pose}px) scale(${(0.92 + 0.08 * nait) * (1 - (1 - m.echelle) * pose)})`;
 
-      const fini = p >= 1;
-      film.style.visibility = fini ? "hidden" : "";
-      suite.style.opacity = fini ? "" : "0";
-      suite.style.pointerEvents = fini ? "" : "none";
+      // Tant que la page est retenue, la section monte encore : montrée avant d'être tout en haut, elle
+      // laisserait voir le fond sombre au-dessus d'elle, puis glisserait jusqu'à sa place. L'image finale
+      // tient donc l'écran jusque-là, et elle reste derrière la section, claire, si le scroll va plus vite.
+      mot.style.visibility = arrivee ? "hidden" : "";
+      video.style.visibility = p >= 1 ? "hidden" : "";
+      suite.style.opacity = arrivee ? "" : "0";
+      suite.style.pointerEvents = arrivee ? "" : "none";
     };
 
     const horloge = { p: 0 };
+    /** La section est en haut de l'écran : la page repart avec elle. */
+    let arrivee = false;
     mesurer();
     rendre(0);
     const longueur = () => (ordinateur ? AGRANDIE : reserveFin.current!.offsetHeight);
@@ -421,16 +426,22 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         : { start: debut, end: () => debut() + longueur() }),
       onUpdate: ({ progress }) => {
         const vise = place(progress);
+        arrivee = progress === 1;
         // Tout en haut, la carte finit de se refermer en douceur : elle suit la page, rien ne la presse.
         if (ordinateur || progress === 1) {
           gsap.killTweensOf(horloge);
           horloge.p = vise;
           rendre(vise);
-        } else gsap.to(horloge, { p: vise, duration: 0.2, ease: "power2.out", overwrite: true, onUpdate: () => rendre(horloge.p) });
+        } else {
+          // La section s'efface dès que la page est retenue de nouveau, sans attendre l'adoucissement.
+          rendre(horloge.p);
+          gsap.to(horloge, { p: vise, duration: 0.2, ease: "power2.out", overwrite: true, onUpdate: () => rendre(horloge.p) });
+        }
       },
       onRefresh: ({ progress }) => {
         mesurer();
         gsap.killTweensOf(horloge);
+        arrivee = progress === 1;
         horloge.p = place(progress);
         if (etalee) etaler(true);
         rendre(horloge.p);
@@ -458,7 +469,8 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
 
   return (
     <>
-      <div ref={dehors} className="relative bg-nuit">
+      {/* `isolate` : la vidéo agrandie reste derrière Méthode, qui vient après. */}
+      <div ref={dehors} className="relative isolate bg-nuit">
         {/* Sur téléphone, `sticky` retient aussi la fin de Services : son bas reste au bas de l'écran. */}
         <div ref={zone} className={ordinateur ? "relative" : "sticky"}>
           <div ref={section} className={ordinateur ? "relative overflow-x-clip" : "sticky top-0 overflow-x-clip"}>
