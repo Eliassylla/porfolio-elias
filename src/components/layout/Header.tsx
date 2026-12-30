@@ -1,5 +1,4 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { useLocation } from 'react-router-dom';
 import portrait from '@/assets/accueil/portrait.webp';
 import { businessInfo } from '@/data/business';
 import { useBookingDialog } from '@/hooks/useBookingDialog';
@@ -11,7 +10,6 @@ import { CartePresentation } from './CartePresentation';
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bleu focus-visible:ring-offset-2';
 
 export function Header() {
-  const { pathname } = useLocation();
   const [ouverte, setOuverte] = useState(false);
   // Le bouton qui a ouvert la carte reprend le focus à la fermeture.
   const origine = useRef<HTMLButtonElement | null>(null);
@@ -41,14 +39,13 @@ export function Header() {
           </span>
           {businessInfo.name}
         </button>
-        {/* Sur l'accueil, il attend que le bouton de l'intro soit sorti de l'écran : jamais deux fois le même. */}
+        {/* Toujours là, sur toute la page (demande d'Elias, 30 décembre 2026). */}
         <button
           type="button"
           {...reservation}
           className={cn(
-            'h-10 rounded-full bg-bleu px-4 text-[0.90625rem] font-semibold text-white transition-[background-color,opacity,visibility] duration-200 hover:bg-[#164be0] max-[359px]:px-3 max-[359px]:text-[0.8125rem]',
+            'h-10 rounded-full bg-bleu px-4 text-[0.90625rem] font-semibold text-white transition-colors duration-200 hover:bg-[#164be0] max-[359px]:px-3 max-[359px]:text-[0.8125rem]',
             FOCUS,
-            pathname === '/' && 'invisible opacity-0 [[data-intro-passee]_&]:visible [[data-intro-passee]_&]:opacity-100',
           )}
         >
           {businessInfo.accueil.cta}
