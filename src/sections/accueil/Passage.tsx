@@ -391,6 +391,9 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         pause.style.transform = `translate(${-droite}px, ${-bas}px)`;
       }
       voile.current!.style.opacity = String(clair);
+      // Une fois l'écran couvert, le fond dessous devient clair aussi : au bord, un arrondi au pixel près
+      // laissait un filet noir.
+      for (const e of [dehors.current!, racine.firstElementChild as HTMLElement]) e.style.backgroundColor = k >= 1 ? "var(--color-papier)" : "";
       pause.style.opacity = String(1 - borne(p / 0.12));
       pause.style.visibility = p < 0.12 ? "" : "hidden";
 
