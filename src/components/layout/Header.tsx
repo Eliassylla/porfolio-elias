@@ -22,9 +22,10 @@ export function Header() {
 
   return (
     <>
+      {/* Une fenêtre ouverte retire la barre de défilement : sans cette variable, le menu glisserait à droite. */}
       <nav
         aria-label="Navigation principale"
-        className="fixed left-1/2 top-2.5 z-40 flex h-[3.375rem] w-[min(60rem,calc(100%-2rem))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-1.5 pr-2 shadow-[0_12px_28px_-8px_rgb(11_31_85/0.2)] md:top-[1.125rem] md:w-[min(60rem,calc(100%-2.5rem))] md:shadow-[0_10px_16px_rgb(17_17_20/0.18),0_2px_4px_rgb(17_17_20/0.12)]"
+        className="fixed left-[calc(50%-var(--removed-body-scroll-bar-size,0px)/2)] top-2.5 z-40 flex h-[3.375rem] w-[min(60rem,calc(100%-2rem-var(--removed-body-scroll-bar-size,0px)))] -translate-x-1/2 items-center justify-between rounded-2xl bg-white pl-1.5 pr-2 shadow-[0_12px_28px_-8px_rgb(11_31_85/0.2)] md:top-[1.125rem] md:w-[min(60rem,calc(100%-2.5rem-var(--removed-body-scroll-bar-size,0px)))] md:shadow-[0_10px_16px_rgb(17_17_20/0.18),0_2px_4px_rgb(17_17_20/0.12)]"
       >
         <button
           type="button"

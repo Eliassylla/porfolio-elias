@@ -85,9 +85,13 @@ test("la question suit Méthode : quatre réponses alignées, et la réponse cho
 test("on réserve en deux étapes, et le problème part dans les notes", async ({ page }) => {
   const envois = await simuler(page);
   await page.goto("/");
+  const place = await reserver(page).boundingBox();
+  const bouton = await reserver(page).elementHandle();
   await reserver(page).click();
   const cadre = reservation(page);
   await expect(cadre.getByText("Étape 1 sur 2")).toBeVisible();
+  // Le menu ne bouge pas quand la barre de défilement disparaît.
+  expect((await bouton!.boundingBox())!.x).toBeCloseTo(place!.x, 0);
   await expect(cadre.getByRole("textbox")).toHaveCount(3);
 
   // Rien ne part tant qu'il manque quelque chose.
