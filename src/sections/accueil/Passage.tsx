@@ -66,25 +66,19 @@ function useMemePlace(mode: Mode) {
   const posee = useRef(false);
   useLayoutEffect(() => {
     if (mode === "libre" || mode === "immobile") posee.current = true;
-    const services = document.querySelectorAll("section[aria-labelledby^=service-]");
     const methode = document.querySelector("section[aria-labelledby=methode]")!;
-    const question = document.querySelector("section[aria-labelledby=question]")!;
-    const milieu = new IntersectionObserver((releves) => {
-      for (const { isIntersecting, target, boundingClientRect } of releves) {
-        if (isIntersecting) regarde.current = target.getAttribute("aria-labelledby");
-        // Entre deux services, on garde le dernier ; au-dessus du premier, il n'y en a plus.
-        // Méthode monte sous la vidéo : quand on la quitte vers le haut, c'est la vidéo qu'on regarde.
-        else if (target === methode && boundingClientRect.top > window.innerHeight / 2) regarde.current = services[services.length - 1].getAttribute("aria-labelledby");
-        else if (target === question && boundingClientRect.top > window.innerHeight / 2) regarde.current = "methode";
-        else if (target === services[0] && boundingClientRect.top > window.innerHeight / 2) regarde.current = null;
-      }
+    const sections = [...document.querySelectorAll("section[aria-labelledby^=service-]"), methode, document.querySelector("section[aria-labelledby=question]")!];
+    // À chaque passage au milieu de l'écran : la dernière section commencée. Entre deux, on garde donc
+    // celle d'avant ; au-dessus de la première, il n'y en a pas.
+    const milieu = new IntersectionObserver(() => {
+      regarde.current = sections.filter((s) => s.getBoundingClientRect().top < window.innerHeight / 2).pop()?.getAttribute("aria-labelledby") ?? null;
     }, { rootMargin: "-50% 0px" });
     // Une image plus tard : GSAP a repris ses mesures.
     const image = requestAnimationFrame(() => {
       const avant = regarde.current && document.getElementById(regarde.current)?.closest("section");
       if (avant === methode) poserMethode(avant);
       else if (avant) centrer(avant);
-      [...services, methode, question].forEach((s) => milieu.observe(s));
+      sections.forEach((s) => milieu.observe(s));
     });
     return () => {
       cancelAnimationFrame(image);

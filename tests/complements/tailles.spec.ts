@@ -60,26 +60,28 @@ test("Au clavier, la carte qui reçoit le focus est montrée", async ({ page }) 
   expect(Number(await video.evaluate((e) => getComputedStyle(e).opacity))).toBeGreaterThan(0.9);
 });
 
-test("Un téléphone qu'on tourne garde le service qu'on regardait", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto("/");
-  const video = page.getByRole("region", { name: "Vidéo de lancement" });
-  await video.waitFor({ state: "attached" });
-  const milieu = () => video.evaluate((e) => {
-    const { top, bottom } = e.getBoundingClientRect();
-    return top < window.innerHeight / 2 && bottom > window.innerHeight / 2;
+for (const nom of ["Application sur mesure", "Vidéo de lancement"]) {
+  test(`Un téléphone qu'on tourne garde le service qu'on regardait : ${nom}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto("/");
+    const service = page.getByRole("region", { name: nom });
+    await service.waitFor({ state: "attached" });
+    const milieu = () => service.evaluate((e) => {
+      const { top, bottom } = e.getBoundingClientRect();
+      return top < window.innerHeight / 2 && bottom > window.innerHeight / 2;
+    });
+    for (let i = 0; i < 100 && !(await milieu()); i++) {
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(500);
+    await page.setViewportSize({ width: 740, height: 360 });
+    await expect.poll(milieu).toBe(true);
+    await page.waitForTimeout(500);
+    await page.setViewportSize({ width: 390, height: 700 });
+    await expect.poll(milieu).toBe(true);
   });
-  for (let i = 0; i < 100 && !(await milieu()); i++) {
-    await page.mouse.wheel(0, 120);
-    await page.waitForTimeout(80);
-  }
-  await page.waitForTimeout(500);
-  await page.setViewportSize({ width: 740, height: 360 });
-  await expect.poll(milieu).toBe(true);
-  await page.waitForTimeout(500);
-  await page.setViewportSize({ width: 390, height: 700 });
-  await expect.poll(milieu).toBe(true);
-});
+}
 
 const dessins = (page: Page) =>
   page.getByRole("region", { name: "Méthode" }).locator(".dessin").evaluateAll((l) => l.map((e) => Number(getComputedStyle(e).opacity)));
@@ -89,10 +91,13 @@ test("Un téléphone qu'on tourne reste sur Méthode", async ({ page }) => {
   await page.goto("/");
   const methode = page.getByRole("region", { name: "Méthode" });
   await methode.waitFor({ state: "attached" });
-  for (let i = 0; i < 80 && (await dessins(page))[2] < 1; i++) {
+  // La question vient après : on s'arrête quand Méthode est en haut, et ses étapes arrivent.
+  for (let i = 0; i < 80 && (await methode.evaluate((e) => e.getBoundingClientRect().top > 1 || getComputedStyle(e).opacity !== "1")); i++) {
     await page.mouse.wheel(0, 250);
     await page.waitForTimeout(150);
   }
+  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 150);
+  await expect.poll(async () => (await dessins(page))[2]).toBe(1);
   const milieu = () => methode.evaluate((e) => {
     const { top, bottom } = e.getBoundingClientRect();
     return top < innerHeight / 2 && bottom > innerHeight / 2 && getComputedStyle(e).opacity === "1";
