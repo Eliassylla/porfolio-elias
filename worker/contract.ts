@@ -32,14 +32,8 @@ const attributionSchema = z
   })
   .strict();
 
-const intakeSchema = z
-  .object({
-    company_context: z.string().min(3).max(160),
-    operational_problem: z.string().min(10).max(800),
-    current_tools: z.string().max(240),
-    desired_outcome: z.string().min(10).max(800),
-  })
-  .strict();
+/** Le problème du visiteur, dans le champ « notes » que Cal.com affiche avec la réservation. */
+const intakeSchema = z.object({ notes: z.string().trim().min(3).max(800) }).strict();
 
 export const availabilityRequestSchema = z
   .object({

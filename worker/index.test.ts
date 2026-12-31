@@ -9,10 +9,7 @@ const fields = {
   utm_content: "hero",
   landing_path: "/",
   referrer_host: "linkedin.com",
-  company_context: "Cabinet comptable, 4 personnes",
-  operational_problem: "Les relances sont encore manuelles.",
-  current_tools: "Gmail et Excel",
-  desired_outcome: "Ne plus oublier aucune relance.",
+  notes: "Les relances sont encore manuelles.",
 };
 
 function apiRequest(body: unknown) {

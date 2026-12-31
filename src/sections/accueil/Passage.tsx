@@ -58,8 +58,8 @@ function poserMethode(section: HTMLElement) {
 }
 
 /**
- * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service, ou
- * Méthode, qu'on regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
+ * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service, Méthode
+ * ou la question qu'on regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
  */
 function useMemePlace(mode: Mode) {
   const regarde = useRef<string | null>(null);
@@ -68,12 +68,14 @@ function useMemePlace(mode: Mode) {
     if (mode === "libre" || mode === "immobile") posee.current = true;
     const services = document.querySelectorAll("section[aria-labelledby^=service-]");
     const methode = document.querySelector("section[aria-labelledby=methode]")!;
+    const question = document.querySelector("section[aria-labelledby=question]")!;
     const milieu = new IntersectionObserver((releves) => {
       for (const { isIntersecting, target, boundingClientRect } of releves) {
         if (isIntersecting) regarde.current = target.getAttribute("aria-labelledby");
         // Entre deux services, on garde le dernier ; au-dessus du premier, il n'y en a plus.
         // Méthode monte sous la vidéo : quand on la quitte vers le haut, c'est la vidéo qu'on regarde.
         else if (target === methode && boundingClientRect.top > window.innerHeight / 2) regarde.current = services[services.length - 1].getAttribute("aria-labelledby");
+        else if (target === question && boundingClientRect.top > window.innerHeight / 2) regarde.current = "methode";
         else if (target === services[0] && boundingClientRect.top > window.innerHeight / 2) regarde.current = null;
       }
     }, { rootMargin: "-50% 0px" });
@@ -82,7 +84,7 @@ function useMemePlace(mode: Mode) {
       const avant = regarde.current && document.getElementById(regarde.current)?.closest("section");
       if (avant === methode) poserMethode(avant);
       else if (avant) centrer(avant);
-      [...services, methode].forEach((s) => milieu.observe(s));
+      [...services, methode, question].forEach((s) => milieu.observe(s));
     });
     return () => {
       cancelAnimationFrame(image);

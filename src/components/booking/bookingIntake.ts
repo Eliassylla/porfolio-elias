@@ -5,53 +5,24 @@ import {
   toCalBookingFields,
 } from "@/lib/attribution/capture";
 
+/** Les trois champs du formulaire : le problème, puis de quoi confirmer l'appel. */
 export const bookingIntakeSchema = z.object({
-  companyContext: z
+  problem: z
     .string()
     .trim()
-    .min(3, "Précisez brièvement votre activité.")
-    .max(160, "Restez sous 160 caractères."),
-  operationalProblem: z
-    .string()
-    .trim()
-    .min(10, "Décrivez le processus en quelques mots.")
+    .min(3, "Dites en quelques mots ce qui vous ralentit.")
     .max(800, "Restez sous 800 caractères."),
-  currentTools: z.string().trim().max(240, "Restez sous 240 caractères."),
-  desiredOutcome: z
-    .string()
-    .trim()
-    .min(10, "Précisez le résultat que vous recherchez.")
-    .max(800, "Restez sous 800 caractères."),
-});
-
-export type BookingIntake = z.infer<typeof bookingIntakeSchema>;
-
-export const EMPTY_INTAKE: BookingIntake = {
-  companyContext: "",
-  operationalProblem: "",
-  currentTools: "",
-  desiredOutcome: "",
-};
-
-export function toCalIntakeConfig(intake: BookingIntake): Record<string, string> {
-  return {
-    company_context: intake.companyContext,
-    operational_problem: intake.operationalProblem,
-    current_tools: intake.currentTools || "none",
-    desired_outcome: intake.desiredOutcome,
-  };
-}
-
-export const bookingAttendeeSchema = z.object({
   name: z
     .string()
     .trim()
     .min(2, "Indiquez votre nom.")
     .max(120, "Restez sous 120 caractères."),
-  email: z.string().trim().email("Saisissez une adresse email valide."),
+  email: z.string().trim().email("Indiquez une adresse e-mail valide."),
 });
 
-export type BookingAttendee = z.infer<typeof bookingAttendeeSchema>;
+export type BookingIntake = z.infer<typeof bookingIntakeSchema>;
+
+export const EMPTY_INTAKE: BookingIntake = { problem: "", name: "", email: "" };
 
 export interface AvailableDay {
   date: string;
@@ -68,7 +39,7 @@ export interface CustomBookingRequest {
   action: "book";
   start: string;
   timeZone: string;
-  attendee: BookingAttendee;
+  attendee: { name: string; email: string };
   bookingFieldsResponses: Record<string, string>;
 }
 
@@ -81,7 +52,6 @@ export interface BookingConfirmation {
 interface BuildBookingRequestInput {
   attribution: Attribution;
   intake: BookingIntake;
-  attendee: BookingAttendee;
   start: string;
   timeZone: string;
 }
@@ -89,7 +59,6 @@ interface BuildBookingRequestInput {
 export function buildBookingRequest({
   attribution,
   intake,
-  attendee,
   start,
   timeZone,
 }: BuildBookingRequestInput): CustomBookingRequest {
@@ -103,10 +72,11 @@ export function buildBookingRequest({
     action: "book",
     start: selectedStart.toISOString(),
     timeZone,
-    attendee,
+    attendee: { name: intake.name, email: intake.email },
+    // `notes` est le champ de base de Cal.com : il s'affiche dans la réservation et dans ses e-mails.
     bookingFieldsResponses: {
       ...toCalBookingFields(attribution),
-      ...toCalIntakeConfig(intake),
+      notes: intake.problem,
     },
   };
 }

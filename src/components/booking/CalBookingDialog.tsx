@@ -1,300 +1,177 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import * as Dialog from "@radix-ui/react-dialog";
 
-import { OPEN_BOOKING_DIALOG_EVENT } from "@/hooks/useBookingDialog";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { type Attribution } from "@/lib/attribution/capture";
 import {
-  BookingDetailsForm,
   BookingEventSummary,
   BookingIntakeForm,
   BookingSlotPicker,
   BookingSuccess,
 } from "@/components/booking/BookingIntakeForm";
+import { fetchAvailability, submitBooking } from "@/components/booking/bookingApi";
 import {
   type AvailableDay,
-  type AvailableSlot,
-  type BookingAttendee,
   type BookingConfirmation,
   type BookingIntake,
   buildBookingRequest,
-  type CustomBookingRequest,
+  EMPTY_INTAKE,
 } from "@/components/booking/bookingIntake";
-import {
-  fetchAvailability,
-  submitBooking,
-} from "@/components/booking/bookingApi";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { OPEN_BOOKING_DIALOG_EVENT } from "@/hooks/useBookingDialog";
+import { ORDINATEUR } from "@/hooks/useMedia";
+import { type Attribution } from "@/lib/attribution/capture";
+import { ICONES } from "@/sections/accueil/traces";
 
-gsap.registerPlugin(useGSAP);
+const fuseau = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const dire = (erreur: unknown, sinon: string) => (erreur instanceof Error ? erreur.message : sinon);
 
-interface CalBookingDialogProps {
-  attribution: Attribution;
-}
-
-export function CalBookingDialog({ attribution }: CalBookingDialogProps) {
+/**
+ * La réservation : trois champs, puis un créneau. Elle monte du bas sur téléphone et s'ouvre
+ * au milieu sur ordinateur. Une réponse de la section « Quel problème… » remplit déjà le premier champ.
+ */
+export function CalBookingDialog({ attribution }: { attribution: Attribution }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<"intake" | "slot" | "details" | "success">(
-    "intake",
-  );
-  const [intake, setIntake] = useState<BookingIntake | null>(null);
+  const [step, setStep] = useState<"intake" | "slot" | "success">("intake");
+  const [intake, setIntake] = useState<BookingIntake>(EMPTY_INTAKE);
   const [availability, setAvailability] = useState<AvailableDay[]>([]);
-  const [availabilityStatus, setAvailabilityStatus] = useState<
-    "idle" | "loading" | "ready" | "error"
-  >("idle");
-  const [availabilityError, setAvailabilityError] = useState<string | null>(null);
-  const [availabilityAttempt, setAvailabilityAttempt] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [selectedStart, setSelectedStart] = useState<string | null>(null);
-  const [attendee, setAttendee] = useState<BookingAttendee | null>(null);
-  const [bookingRequest, setBookingRequest] = useState<CustomBookingRequest | null>(
-    null,
-  );
-  const [bookingConfirmation, setBookingConfirmation] =
-    useState<BookingConfirmation | null>(null);
+  const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [bookingError, setBookingError] = useState<string | null>(null);
-  const dialogContentRef = useRef<HTMLDivElement>(null);
-  const isMobile = useIsMobile();
+  // Le bouton touché reprend le focus à la fermeture.
+  const origine = useRef<HTMLElement | null>(null);
 
-  const continueToSlots = (values: BookingIntake) => {
-    setIntake(values);
-    setStep("slot");
-  };
+  useEffect(() => {
+    const ouvrir = (event: Event) => {
+      setStep("intake");
+      setIntake({ ...EMPTY_INTAKE, problem: (event as CustomEvent<string>).detail ?? "" });
+      setSelectedDate("");
+      setSelectedStart(null);
+      setConfirmation(null);
+      setError(null);
+      origine.current = document.activeElement as HTMLElement | null;
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_BOOKING_DIALOG_EVENT, ouvrir);
+    return () => window.removeEventListener(OPEN_BOOKING_DIALOG_EVENT, ouvrir);
+  }, []);
 
-  const selectDate = (date: string) => {
-    setSelectedDate(date);
-    setSelectedTime(null);
-    setSelectedStart(null);
-  };
+  // Les créneaux se chargent dès l'ouverture, pendant que le visiteur écrit.
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    setStatus("loading");
+    fetchAvailability(fuseau(), controller.signal)
+      .then((days) => {
+        setAvailability(days);
+        setSelectedDate((date) => (days.some((day) => day.date === date) ? date : (days[0]?.date ?? "")));
+        setStatus("ready");
+      })
+      .catch((erreur) => {
+        if (controller.signal.aborted) return;
+        setError(dire(erreur, "Les créneaux ne s'affichent pas."));
+        setStatus("error");
+      });
+    return () => controller.abort();
+  }, [open, attempt]);
 
-  const selectSlot = (slot: AvailableSlot) => {
-    setSelectedTime(slot.time);
-    setSelectedStart(slot.start);
-  };
+  const reessayer = useCallback(() => {
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
 
-  const confirmBooking = async (values: BookingAttendee) => {
-    if (!intake || !selectedStart) return;
-
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    const request = buildBookingRequest({
-      attribution,
-      intake,
-      attendee: values,
-      start: selectedStart,
-      timeZone,
-    });
-
-    setAttendee(values);
-    setBookingRequest(request);
-    setBookingError(null);
+  const confirmer = async () => {
+    if (!selectedStart) return;
+    setError(null);
     setIsSubmitting(true);
-
     try {
-      const confirmation = await submitBooking(request);
-      setBookingConfirmation(confirmation);
+      setConfirmation(await submitBooking(buildBookingRequest({ attribution, intake, start: selectedStart, timeZone: fuseau() })));
       setStep("success");
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Impossible de confirmer la réservation.";
-      setBookingError(message);
+    } catch (erreur) {
+      const message = dire(erreur, "L'appel n'a pas pu être confirmé.");
+      setError(message);
+      // Quelqu'un vient de prendre ce créneau : on recharge la liste, le message reste affiché.
       if (message.includes("n’est plus disponible")) {
-        setSelectedTime(null);
         setSelectedStart(null);
-        setStep("slot");
-        retryAvailability();
+        setAttempt((n) => n + 1);
       }
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const retryAvailability = useCallback(() => {
-    setAvailabilityAttempt((attempt) => attempt + 1);
-  }, []);
-
-  useEffect(() => {
-    const openDialog = () => setOpen(true);
-
-    window.addEventListener(OPEN_BOOKING_DIALOG_EVENT, openDialog);
-    return () => window.removeEventListener(OPEN_BOOKING_DIALOG_EVENT, openDialog);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const controller = new AbortController();
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    setAvailabilityStatus("loading");
-    setAvailabilityError(null);
-
-    fetchAvailability(timeZone, controller.signal)
-      .then((days) => {
-        setAvailability(days);
-        setAvailabilityStatus("ready");
-        setSelectedDate((currentDate) => {
-          const currentStillExists = days.some(
-            ({ date }) => date === currentDate,
-          );
-          return currentStillExists ? currentDate : (days[0]?.date ?? "");
-        });
-        setSelectedTime(null);
-        setSelectedStart(null);
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        setAvailabilityStatus("error");
-        setAvailabilityError(
-          error instanceof Error
-            ? error.message
-            : "Impossible de charger les créneaux.",
-        );
-      });
-
-    return () => controller.abort();
-  }, [open, availabilityAttempt]);
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen && isSubmitting) return;
-
-    setOpen(nextOpen);
-    if (nextOpen) return;
-
-    setStep("intake");
-    setIntake(null);
-    setSelectedDate("");
-    setSelectedTime(null);
-    setSelectedStart(null);
-    setAttendee(null);
-    setBookingRequest(null);
-    setBookingConfirmation(null);
-    setBookingError(null);
-    setIsSubmitting(false);
-  };
-
-  useGSAP(
-    () => {
-      if (!open || isMobile || !dialogContentRef.current) return;
-
-      gsap.fromTo(
-        dialogContentRef.current,
-        {
-          autoAlpha: 0,
-          y: 18,
-          scale: 0.97,
-        },
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.42,
-          ease: "power3.out",
-          clearProps: "opacity,visibility,transform",
-        },
-      );
-    },
-    { dependencies: [open, isMobile] },
-  );
-
-  let activeStep;
-
-  if (step === "slot") {
-    activeStep = (
+  let etape;
+  if (step === "success" && confirmation) {
+    etape = <BookingSuccess email={intake.email} confirmation={confirmation} onClose={() => setOpen(false)} />;
+  } else if (step === "slot") {
+    etape = (
       <BookingSlotPicker
+        // Montée de nouveau quand la liste change : la page de jours suit le jour choisi.
+        key={status}
         availability={availability}
-        status={availabilityStatus}
-        error={availabilityError}
+        status={status}
+        error={error}
         selectedDate={selectedDate}
         selectedStart={selectedStart}
-        onSelectDate={selectDate}
-        onSelectSlot={selectSlot}
-        onBack={() => setStep("intake")}
-        onContinue={() => setStep("details")}
-        onRetry={retryAvailability}
-      />
-    );
-  } else if (step === "details") {
-    activeStep = (
-      <BookingDetailsForm
-        initialValues={attendee}
-        onBack={() => setStep("slot")}
-        onConfirm={confirmBooking}
         isSubmitting={isSubmitting}
-        error={bookingError}
-      />
-    );
-  } else if (step === "success" && bookingRequest && bookingConfirmation) {
-    activeStep = (
-      <BookingSuccess
-        request={bookingRequest}
-        confirmation={bookingConfirmation}
-        onClose={() => handleOpenChange(false)}
+        onSelectDate={(date) => {
+          setSelectedDate(date);
+          setSelectedStart(null);
+        }}
+        onSelectSlot={({ start }) => {
+          setSelectedStart(start);
+          setError(null);
+        }}
+        onBack={() => setStep("intake")}
+        onConfirm={confirmer}
+        onRetry={reessayer}
       />
     );
   } else {
-    activeStep = (
-      <BookingIntakeForm initialValues={intake} onContinue={continueToSlots} />
-    );
-  }
-
-  const bookingContent = (
-    <div className="grid min-h-full lg:grid-cols-[19rem_minmax(0,1fr)]">
-      <BookingEventSummary
-        selectedDate={step === "intake" ? null : selectedDate}
-        selectedTime={selectedTime}
+    etape = (
+      <BookingIntakeForm
+        initialValues={intake}
+        onContinue={(valeurs) => {
+          setIntake(valeurs);
+          setStep("slot");
+        }}
       />
-      <div className="min-h-0">{activeStep}</div>
-    </div>
-  );
-
-  if (isMobile) {
-    return (
-      <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="h-[92svh] overflow-hidden rounded-t-lg border-border bg-background p-0 [&>button]:right-4 [&>button]:top-4 [&>button]:z-20 [&>button]:rounded-full [&>button]:bg-background/90 [&>button]:p-2 [&>button]:shadow-sm"
-        >
-          <SheetTitle className="sr-only">Réserver un audit</SheetTitle>
-          <SheetDescription className="sr-only">
-            Choisissez un créneau pour un audit avec Elias.
-          </SheetDescription>
-          <div className="h-full overflow-y-auto bg-background pt-3">
-            {bookingContent}
-          </div>
-        </SheetContent>
-      </Sheet>
     );
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        ref={dialogContentRef}
-        className="cal-gsap-dialog w-[calc(100vw-2rem)] max-w-6xl overflow-hidden rounded-lg border-border bg-background p-0 shadow-2xl"
-      >
-        <DialogTitle className="sr-only">Réserver un audit</DialogTitle>
-        <DialogDescription className="sr-only">
-          Choisissez un créneau pour un audit avec Elias.
-        </DialogDescription>
-        <div className="h-[min(760px,calc(100vh-4rem))] overflow-y-auto bg-background">
-          {bookingContent}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <Dialog.Root open={open} onOpenChange={(oui) => !isSubmitting && setOpen(oui)}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/45 duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:!animate-none" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            // Sur téléphone, le clavier cacherait le formulaire : on laisse le visiteur toucher un champ.
+            event.preventDefault();
+            const contenu = event.currentTarget as HTMLElement;
+            const vide = [...contenu.querySelectorAll<HTMLInputElement>("textarea, input")].find((champ) => !champ.value);
+            (window.matchMedia(ORDINATEUR).matches && vide ? vide : contenu).focus({ preventScroll: true });
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            origine.current?.focus({ preventScroll: true });
+          }}
+          className="fixed inset-x-0 bottom-0 top-[min(5.25rem,12svh)] z-50 overflow-hidden rounded-t-[20px] bg-white shadow-2xl outline-none duration-500 ease-[cubic-bezier(.23,1,.32,1)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:slide-in-from-bottom-full data-[state=closed]:slide-out-to-bottom-full motion-reduce:!animate-none md:inset-0 md:m-auto md:h-[min(39rem,calc(100svh-3rem))] md:w-[min(34rem,calc(100%-3rem))] md:rounded-[28px] md:duration-300 md:data-[state=closed]:fade-out-0 md:data-[state=open]:fade-in-0 md:data-[state=closed]:slide-out-to-bottom-4 md:data-[state=open]:slide-in-from-bottom-4 lg:grid lg:w-[54rem] lg:grid-cols-[17rem_minmax(0,1fr)]"
+        >
+          <Dialog.Title className="sr-only">Réserver un appel</Dialog.Title>
+          <BookingEventSummary start={step === "slot" ? selectedStart : null} />
+          <div className="h-full overflow-y-auto overscroll-contain">{etape}</div>
+          <Dialog.Close
+            aria-label="Fermer"
+            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full bg-white text-encre transition-colors hover:bg-gris-clair focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bleu"
+          >
+            <svg viewBox="0 0 256 256" className="size-[17px]" fill="currentColor" aria-hidden="true">
+              <path d={ICONES.fermer} />
+            </svg>
+          </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
