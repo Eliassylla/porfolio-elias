@@ -22,7 +22,7 @@ export function Question() {
   }, []);
 
   return (
-    <section aria-labelledby="question" className="flex flex-col justify-center bg-nuit pb-16 pt-28 text-white md:min-h-[calc(100svh-6.5rem)] md:pb-20 md:pt-32">
+    <section aria-labelledby="question" className="flex min-h-[calc(100svh-6.5rem)] flex-col justify-center bg-nuit pb-16 pt-28 text-white md:pb-20 md:pt-32">
       <div className="mx-auto w-[min(30rem,calc(100%-2.5rem))] md:w-[min(60rem,calc(100%-2.5rem))]">
         {/* Le corps suit la largeur : deux lignes entières sur téléphone, une seule ensuite. */}
         <h2
