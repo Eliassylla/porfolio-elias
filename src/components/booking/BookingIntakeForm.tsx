@@ -26,7 +26,7 @@ function BoutonPrincipal({ className, ...props }: ComponentPropsWithoutRef<"butt
   return (
     <button
       className={cn(
-        "h-[3.25rem] w-full shrink-0 rounded-full bg-bleu text-[1.03rem] font-semibold text-white transition-colors hover:bg-[#164be0] disabled:pointer-events-none disabled:bg-gris-clair disabled:text-gris",
+        "h-[3.25rem] w-full shrink-0 rounded-full bg-bleu text-[1.03rem] font-semibold text-white transition-colors hover:bg-[#164be0] disabled:pointer-events-none disabled:opacity-35",
         FOCUS,
         className,
       )}
@@ -61,7 +61,7 @@ export function BookingEventSummary({ start }: { start?: string | null }) {
   const lignes: [typeof Clock3, string][] = [
     [Clock3, "30 minutes"],
     [Video, "Google Meet"],
-    [Globe2, "À l'heure de votre appareil"],
+    [Globe2, "Votre fuseau horaire"],
   ];
   if (start) {
     const date = new Date(start);
@@ -231,7 +231,7 @@ export function BookingSlotPicker({
               );
             })}
           </div>
-          <div role="group" aria-label="Choisir une heure" className="mt-6 grid grid-cols-3 gap-2.5 pb-4">
+          <div role="group" aria-label="Choisir une heure" className="mt-6 grid grid-cols-3 gap-2.5 pb-4 md:grid-cols-4">
             {creneaux.map((slot) => (
               <button
                 key={slot.start}
