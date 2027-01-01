@@ -58,31 +58,27 @@ function poserMethode(section: HTMLElement) {
 }
 
 /**
- * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service, ou
- * Méthode, qu'on regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
+ * Un téléphone qu'on tourne change de mode, donc de hauteur de page : on ramène le service, Méthode
+ * ou la question qu'on regardait. `posee` dit si Services est vraiment à l'écran, ou encore derrière les phrases.
  */
 function useMemePlace(mode: Mode) {
   const regarde = useRef<string | null>(null);
   const posee = useRef(false);
   useLayoutEffect(() => {
     if (mode === "libre" || mode === "immobile") posee.current = true;
-    const services = document.querySelectorAll("section[aria-labelledby^=service-]");
     const methode = document.querySelector("section[aria-labelledby=methode]")!;
-    const milieu = new IntersectionObserver((releves) => {
-      for (const { isIntersecting, target, boundingClientRect } of releves) {
-        if (isIntersecting) regarde.current = target.getAttribute("aria-labelledby");
-        // Entre deux services, on garde le dernier ; au-dessus du premier, il n'y en a plus.
-        // Méthode monte sous la vidéo : quand on la quitte vers le haut, c'est la vidéo qu'on regarde.
-        else if (target === methode && boundingClientRect.top > window.innerHeight / 2) regarde.current = services[services.length - 1].getAttribute("aria-labelledby");
-        else if (target === services[0] && boundingClientRect.top > window.innerHeight / 2) regarde.current = null;
-      }
+    const sections = [...document.querySelectorAll("section[aria-labelledby^=service-]"), methode, document.querySelector("section[aria-labelledby=question]")!];
+    // À chaque passage au milieu de l'écran : la dernière section commencée. Entre deux, on garde donc
+    // celle d'avant ; au-dessus de la première, il n'y en a pas.
+    const milieu = new IntersectionObserver(() => {
+      regarde.current = sections.filter((s) => s.getBoundingClientRect().top < window.innerHeight / 2).pop()?.getAttribute("aria-labelledby") ?? null;
     }, { rootMargin: "-50% 0px" });
     // Une image plus tard : GSAP a repris ses mesures.
     const image = requestAnimationFrame(() => {
       const avant = regarde.current && document.getElementById(regarde.current)?.closest("section");
       if (avant === methode) poserMethode(avant);
       else if (avant) centrer(avant);
-      [...services, methode].forEach((s) => milieu.observe(s));
+      sections.forEach((s) => milieu.observe(s));
     });
     return () => {
       cancelAnimationFrame(image);
@@ -391,6 +387,9 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         pause.style.transform = `translate(${-droite}px, ${-bas}px)`;
       }
       voile.current!.style.opacity = String(clair);
+      // Une fois l'écran couvert, le fond dessous devient clair aussi : au bord, un arrondi au pixel près
+      // laissait un filet noir.
+      for (const e of [dehors.current!, racine.firstElementChild as HTMLElement]) e.style.backgroundColor = k >= 1 ? "var(--color-papier)" : "";
       pause.style.opacity = String(1 - borne(p / 0.12));
       pause.style.visibility = p < 0.12 ? "" : "hidden";
 
@@ -399,13 +398,18 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       mot.style.opacity = String(nait);
       mot.style.transform = `translate(${m.dx * pose}px, ${m.dy * pose}px) scale(${(0.92 + 0.08 * nait) * (1 - (1 - m.echelle) * pose)})`;
 
-      const fini = p >= 1;
-      film.style.visibility = fini ? "hidden" : "";
-      suite.style.opacity = fini ? "" : "0";
-      suite.style.pointerEvents = fini ? "" : "none";
+      // Tant que la page est retenue, la section monte encore : montrée avant d'être tout en haut, elle
+      // laisserait voir le fond sombre au-dessus d'elle, puis glisserait jusqu'à sa place. L'image finale
+      // tient donc l'écran jusque-là, et elle reste derrière la section, claire, si le scroll va plus vite.
+      mot.style.visibility = arrivee ? "hidden" : "";
+      video.style.visibility = p >= 1 ? "hidden" : "";
+      suite.style.opacity = arrivee ? "" : "0";
+      suite.style.pointerEvents = arrivee ? "" : "none";
     };
 
     const horloge = { p: 0 };
+    /** La section est en haut de l'écran : la page repart avec elle. */
+    let arrivee = false;
     mesurer();
     rendre(0);
     const longueur = () => (ordinateur ? AGRANDIE : reserveFin.current!.offsetHeight);
@@ -421,16 +425,22 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         : { start: debut, end: () => debut() + longueur() }),
       onUpdate: ({ progress }) => {
         const vise = place(progress);
+        arrivee = progress === 1;
         // Tout en haut, la carte finit de se refermer en douceur : elle suit la page, rien ne la presse.
         if (ordinateur || progress === 1) {
           gsap.killTweensOf(horloge);
           horloge.p = vise;
           rendre(vise);
-        } else gsap.to(horloge, { p: vise, duration: 0.2, ease: "power2.out", overwrite: true, onUpdate: () => rendre(horloge.p) });
+        } else {
+          // La section s'efface dès que la page est retenue de nouveau, sans attendre l'adoucissement.
+          rendre(horloge.p);
+          gsap.to(horloge, { p: vise, duration: 0.2, ease: "power2.out", overwrite: true, onUpdate: () => rendre(horloge.p) });
+        }
       },
       onRefresh: ({ progress }) => {
         mesurer();
         gsap.killTweensOf(horloge);
+        arrivee = progress === 1;
         horloge.p = place(progress);
         if (etalee) etaler(true);
         rendre(horloge.p);
@@ -458,7 +468,8 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
 
   return (
     <>
-      <div ref={dehors} className="relative bg-nuit">
+      {/* `isolate` : la vidéo agrandie reste derrière Méthode, qui vient après. */}
+      <div ref={dehors} className="relative isolate bg-nuit">
         {/* Sur téléphone, `sticky` retient aussi la fin de Services : son bas reste au bas de l'écran. */}
         <div ref={zone} className={ordinateur ? "relative" : "sticky"}>
           <div ref={section} className={ordinateur ? "relative overflow-x-clip" : "sticky top-0 overflow-x-clip"}>

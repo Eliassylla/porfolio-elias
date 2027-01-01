@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import bureauTelephone from "@/assets/accueil/bureau-telephone.webp";
@@ -93,17 +93,6 @@ export function Intro() {
   const cadres = useRef<(HTMLDivElement | null)[]>([]);
   const curseurs = useRef<(HTMLDivElement | null)[]>([]);
   const [immobile] = useState(() => window.matchMedia(MOINS_D_ANIMATIONS).matches);
-
-  // La barre montre son bouton de réservation une fois celui-ci sorti de l'écran (Header.tsx).
-  useEffect(() => {
-    const page = document.documentElement;
-    const guet = new IntersectionObserver(([bouton]) => page.toggleAttribute("data-intro-passee", !bouton.isIntersecting), { rootMargin: "-72px 0px 0px" });
-    guet.observe(pieces.current[2]!);
-    return () => {
-      guet.disconnect();
-      page.removeAttribute("data-intro-passee");
-    };
-  }, []);
 
   useGSAP((_, contextSafe) => {
     const racine = section.current!;

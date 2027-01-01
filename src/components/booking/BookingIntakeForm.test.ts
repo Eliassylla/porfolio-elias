@@ -1,87 +1,60 @@
 import { describe, expect, it } from "vitest";
 
 import { defaultAttribution } from "@/lib/attribution/capture";
+import { bookingApiRequestSchema } from "../../../worker/contract";
 
-import {
-  buildBookingRequest,
-  toCalIntakeConfig,
-} from "./bookingIntake";
+import { bookingIntakeSchema, buildBookingRequest } from "./bookingIntake";
 
-const intake = {
-  companyContext: "Cabinet comptable, 4 personnes",
-  operationalProblem: "Relances de factures manuelles",
-  currentTools: "Gmail et Excel",
-  desiredOutcome: "Ne plus oublier de relance",
+const intake = { problem: "Des tâches répétitives", name: "Ada Lovelace", email: "ada@example.com" };
+const attribution = {
+  ...defaultAttribution(),
+  utm_source: "linkedin",
+  utm_medium: "social",
+  utm_campaign: "lancement",
 };
 
-describe("toCalIntakeConfig", () => {
-  it("projette les quatre réponses vers des slugs Cal.com stables", () => {
-    expect(
-      toCalIntakeConfig(intake),
-    ).toEqual({
-      company_context: "Cabinet comptable, 4 personnes",
-      operational_problem: "Relances de factures manuelles",
-      current_tools: "Gmail et Excel",
-      desired_outcome: "Ne plus oublier de relance",
-    });
+describe("bookingIntakeSchema", () => {
+  it("accepte chaque réponse de la section, telle quelle", () => {
+    expect(bookingIntakeSchema.safeParse(intake).success).toBe(true);
   });
 
-  it("émet une valeur exploitable quand les outils sont omis", () => {
-    expect(
-      toCalIntakeConfig({
-        companyContext: "Consultant indépendant",
-        operationalProblem: "Suivi commercial dispersé",
-        currentTools: "",
-        desiredOutcome: "Centraliser les prochaines actions",
-      }).current_tools,
-    ).toBe("none");
+  it("demande un problème, un nom et un e-mail", () => {
+    const { error } = bookingIntakeSchema.safeParse({ problem: " ", name: "", email: "ada" });
+    expect(error?.issues.map(({ path }) => path[0])).toEqual(["problem", "name", "email"]);
   });
 });
 
 describe("buildBookingRequest", () => {
-  it("prépare la réservation Cal.com avec qualification et attribution", () => {
+  it("met le problème dans les notes de Cal.com, avec l'attribution", () => {
     const request = buildBookingRequest({
-      attribution: {
-        ...defaultAttribution(),
-        utm_source: "linkedin",
-        utm_medium: "social",
-        utm_campaign: "audit-agentique",
-      },
+      attribution,
       intake,
-      attendee: { name: "Ada Lovelace", email: "ada@example.com" },
       start: "2026-08-12T09:30:00.000Z",
       timeZone: "Africa/Casablanca",
     });
 
-    expect(request).toMatchObject({
+    expect(request).toEqual({
       action: "book",
+      start: "2026-08-12T09:30:00.000Z",
       timeZone: "Africa/Casablanca",
       attendee: { name: "Ada Lovelace", email: "ada@example.com" },
+      bookingFieldsResponses: {
+        utm_source: "linkedin",
+        utm_medium: "social",
+        utm_campaign: "lancement",
+        utm_content: "none",
+        landing_path: "/",
+        referrer_host: "none",
+        notes: "Des tâches répétitives",
+      },
     });
-    expect(request.start).toBe("2026-08-12T09:30:00.000Z");
-    expect(request.bookingFieldsResponses).toEqual({
-      utm_source: "linkedin",
-      utm_medium: "social",
-      utm_campaign: "audit-agentique",
-      utm_content: "none",
-      landing_path: "/",
-      referrer_host: "none",
-      company_context: intake.companyContext,
-      operational_problem: intake.operationalProblem,
-      current_tools: intake.currentTools,
-      desired_outcome: intake.desiredOutcome,
-    });
+    // Ce que le site envoie est bien ce que le serveur accepte.
+    expect(bookingApiRequestSchema.safeParse(request).success).toBe(true);
   });
 
   it("refuse un créneau invalide", () => {
     expect(() =>
-      buildBookingRequest({
-        attribution: defaultAttribution(),
-        intake,
-        attendee: { name: "Ada Lovelace", email: "ada@example.com" },
-        start: "date-invalide",
-        timeZone: "UTC",
-      }),
+      buildBookingRequest({ attribution, intake, start: "date-invalide", timeZone: "UTC" }),
     ).toThrow("Créneau invalide");
   });
 });

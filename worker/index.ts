@@ -34,6 +34,23 @@ const calBookingResponseSchema = z.object({
   }),
 });
 
+const calErrorSchema = z.object({ error: z.object({ message: z.string() }) });
+
+/** Cal.com a répondu non : rien n'a été réservé si le statut est en 4xx. */
+class CalError extends Error {
+  constructor(readonly status: number, readonly emailRefuse: boolean) {
+    super(`CAL_${status}`);
+  }
+}
+
+function lireJson(texte: string): unknown {
+  try {
+    return JSON.parse(texte);
+  } catch {
+    return null;
+  }
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -64,14 +81,16 @@ async function readLimitedBody(request: Request, maxBytes: number) {
 
 async function readCalJson(response: Response) {
   if (!response.ok) {
-    // Le message d'erreur de Cal.com dit quel champ il refuse ; tronqué pour ne pas recopier toute la demande.
-    const detail = (await response.text().catch(() => "")).slice(0, 600);
+    const texte = await response.text().catch(() => "");
+    // Le message d'erreur de Cal.com dit quel champ il refuse ; jamais la demande ni une adresse e-mail.
+    const erreur = calErrorSchema.safeParse(lireJson(texte));
+    const detail = erreur.success ? erreur.data.error.message.slice(0, 300).replace(/\S+@\S+/g, "[e-mail]") : "";
     console.error("Cal.com request failed", {
       status: response.status,
       statusText: response.statusText,
       detail,
     });
-    throw new Error(`CAL_${response.status}`);
+    throw new CalError(response.status, texte.includes("email_domain_cannot_receive_mail"));
   }
 
   return response.json() as Promise<unknown>;
@@ -107,8 +126,19 @@ async function createBooking(
   }
 
   const calRequest = buildCalBookingRequest(request, apiKey);
-  const response = await fetcher(calRequest.url, calRequest.init);
-  const payload = calBookingResponseSchema.parse(await readCalJson(response));
+  let payload;
+  try {
+    const response = await fetcher(calRequest.url, calRequest.init);
+    payload = calBookingResponseSchema.parse(await readCalJson(response));
+  } catch (error) {
+    if (error instanceof CalError && error.status < 500) {
+      if (!error.emailRefuse) throw error;
+      return json({ error: "Cette adresse e-mail est refusée. Revenez en arrière pour la corriger." }, 422);
+    }
+    // La demande est partie, sans réponse claire : le rendez-vous existe peut-être.
+    console.error("Cal.com booking unconfirmed", error instanceof Error ? error.name : "unknown");
+    return json({ error: "La confirmation n’est pas arrivée. Regardez vos e-mails avant de réessayer." }, 502);
+  }
 
   return json({
     data: {
@@ -162,7 +192,7 @@ export function createBookingApiHandler(
 
     const parsed = bookingApiRequestSchema.safeParse(rawBody);
     if (!parsed.success) {
-      return json({ error: "Données de réservation invalides" }, 400);
+      return json({ error: "Demande non valide. Rechargez la page, puis réessayez." }, 400);
     }
 
     try {

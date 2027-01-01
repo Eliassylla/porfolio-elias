@@ -222,11 +222,6 @@ All colors MUST be HSL.
 }
 
 @layer utilities {
-  .cal-gsap-dialog[data-state="open"],
-  .cal-gsap-dialog[data-state="closed"] {
-    animation: none !important;
-  }
-
   .hide-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;

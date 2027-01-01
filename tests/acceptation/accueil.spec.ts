@@ -8,6 +8,7 @@ const PHRASE_1 = "Moins de tâches répétitives.";
 const PHRASE_2 = "Plus de temps pour vos clients.";
 const SERVICES = ["Automatisation", "Application sur mesure", "Vidéo de lancement"];
 const METHODE = ["Méthode", "1 Cadrage", "2 Conception", "3 Réalisation", "4 Test", "5 Livraison"];
+const QUESTION = "Quel problème voulez-vous résoudre ?";
 
 const service = (page: Page, nom: string) => page.getByRole("region", { name: nom, exact: true });
 
@@ -100,7 +101,7 @@ test("2. Rien d'ancien ne reste", async ({ page }) => {
   await ouvrir(page);
   await parcourir(page);
   const titres = await page.locator("main h1, main h2, main h3").allInnerTexts();
-  expect(titres.map((t) => t.replace(/\s+/g, " ").trim())).toEqual([TITRE, "Services", ...SERVICES, ...METHODE]);
+  expect(titres.map((t) => t.replace(/\s+/g, " ").trim())).toEqual([TITRE, "Services", ...SERVICES, ...METHODE, QUESTION]);
   const texte = (await page.locator("body").innerText()).toLowerCase();
   for (const mot of ["agent ia", "agents ia", "opsagents", "audit", "notes"]) expect(texte).not.toContain(mot);
   await expect(page.getByRole("link", { name: "Projets" })).toHaveCount(0);
@@ -212,14 +213,14 @@ for (const depart of ["l'introduction", "la présentation"]) {
     } else {
       await page.getByTestId("intro").getByRole("button", { name: "Réserver un appel" }).click();
     }
-    await expect(page.getByText("Étape 1 sur 3")).toBeVisible();
-    await page.getByLabel("Votre activité et votre équipe").fill("Cabinet comptable, 4 personnes");
-    await page.getByLabel("Quel processus vous fait perdre le plus de temps ?").fill("Les relances de devis sont faites à la main.");
-    await page.getByLabel("Quel résultat aimeriez-vous obtenir en priorité ?").fill("Ne plus oublier aucune relance.");
+    await expect(page.getByText("Étape 1 sur 2")).toBeVisible();
+    await page.getByLabel("Votre problème").fill("Les relances de devis sont faites à la main.");
+    await page.getByLabel("Votre nom").fill("Claire Martin");
+    await page.getByLabel("Votre e-mail").fill("claire@exemple.fr");
     await page.getByRole("button", { name: "Choisir un créneau" }).click();
-    await expect(page.getByText("Étape 2 sur 3")).toBeVisible();
-    await page.getByRole("button", { name: /09:00/ }).first().click();
-    await expect(page.getByRole("button", { name: "Continuer" })).toBeEnabled();
+    await expect(page.getByText("Étape 2 sur 2")).toBeVisible();
+    await page.getByRole("button", { name: /^9:00/ }).click();
+    await expect(page.getByRole("button", { name: "Confirmer l'appel" })).toBeEnabled();
   });
 }
 

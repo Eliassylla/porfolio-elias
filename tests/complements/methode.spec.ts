@@ -18,7 +18,7 @@ const relever = (page: Page) =>
       y: Math.round(scrollY),
       film: [f.left + gauche, f.top + haut, f.width - gauche - droite, f.height - haut - bas].map(Math.round),
       carte: [carte.left, carte.top, carte.width, carte.height].map(Math.round),
-      cache: getComputedStyle(film).visibility === "hidden",
+      cache: getComputedStyle(film.querySelector("video")!).visibility === "hidden",
       methode: getComputedStyle(titre.closest("section")!).opacity,
       titre: Math.round(titre.getBoundingClientRect().top),
       large: document.documentElement.scrollWidth - innerWidth,
@@ -92,6 +92,46 @@ test("la carte vidéo grandit jusqu'à l'écran, puis Méthode prend sa place, e
   const retour = await relever(page);
   expect(retour.film).toEqual(retour.carte);
   expect(await places()).toEqual([0, 0, 0, 0, 0]);
+});
+
+test("aucune bande noire au-dessus de Méthode quand elle arrive ou repart", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await page.goto("/");
+  await page.locator("[data-film]").waitFor({ state: "attached" });
+  // À chaque image : où en est la section, et si elle est montrée.
+  await page.evaluate(() => {
+    const vus: { haut: number; montree: boolean }[] = [];
+    (window as unknown as { vus: typeof vus }).vus = vus;
+    const section = document.querySelector("section[aria-labelledby=methode]")!;
+    const image = () => {
+      vus.push({ haut: section.getBoundingClientRect().top, montree: getComputedStyle(section).opacity !== "0" });
+      requestAnimationFrame(image);
+    };
+    image();
+  });
+  const haut = () => page.evaluate(() => document.querySelector("section[aria-labelledby=methode]")!.getBoundingClientRect().top);
+  const relire = () => page.evaluate(() => (window as unknown as { vus: { haut: number; montree: boolean }[] }).vus.splice(0));
+  for (let i = 0; i < 400; i++) {
+    const y = await haut();
+    if (y <= 0) break;
+    // Vite jusqu'au dernier écran de scroll, puis par petits gestes.
+    await page.mouse.wheel(0, y > 900 ? 500 : y > 200 ? 90 : 12);
+    await page.waitForTimeout(y > 900 ? 250 : 60);
+  }
+  await page.waitForTimeout(900);
+  expect(await haut()).toBeLessThanOrEqual(1);
+  const aller = await relire();
+  // On est bien passé là où la bande se voyait : la section à quelques pixels du haut.
+  expect(aller.filter((v) => v.haut > 1 && v.haut < 90).length).toBeGreaterThan(3);
+  for (const v of aller) if (v.montree) expect(v.haut).toBeLessThanOrEqual(1);
+  // Et en remontant.
+  for (let i = 0; i < 200 && (await haut()) < 90; i++) {
+    await page.mouse.wheel(0, -30);
+    await page.waitForTimeout(60);
+  }
+  await page.waitForTimeout(600);
+  const retour = await relire();
+  for (const v of retour) if (v.montree) expect(v.haut).toBeLessThanOrEqual(1);
 });
 
 test("les cinq étapes se lisent sans chevauchement", async ({ page }) => {

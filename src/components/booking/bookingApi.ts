@@ -31,6 +31,13 @@ const bookingResponseSchema = z.object({
 
 const errorResponseSchema = z.object({ error: z.string() });
 
+/** Une phrase écrite par notre serveur : la seule erreur qu'on montre telle quelle au visiteur. */
+export class BookingError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 async function callBookingApi(
   body: unknown,
   signal?: AbortSignal,
@@ -45,10 +52,11 @@ async function callBookingApi(
 
   if (!response.ok) {
     const parsedError = errorResponseSchema.safeParse(payload);
-    throw new Error(
+    throw new BookingError(
       parsedError.success
         ? parsedError.data.error
         : "Le service de réservation est momentanément indisponible.",
+      response.status,
     );
   }
 

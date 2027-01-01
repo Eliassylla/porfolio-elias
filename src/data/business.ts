@@ -24,13 +24,20 @@ export const businessInfo = {
       { nom: 'Test', phrase: 'Vous essayez sur vos vrais cas, puis on corrige.' },
       { nom: 'Livraison', phrase: 'Tout est en service, avec un guide pour votre équipe.' },
     ],
+    question: {
+      titre: ['Quel problème', 'voulez-vous résoudre\u00a0?'],
+      choix: ['Des tâches répétitives', 'Des informations éparpillées', 'Un produit à présenter'],
+      // Ouvre le formulaire avec le premier champ vide.
+      autre: 'Autre chose',
+    },
     presentation: [
       ['Métier', 'Consultant en systèmes opérationnels'],
       ['Pour', 'Indépendants et petites équipes'],
       ['Services', 'Automatisations, applications et vidéos de lancement'],
     ],
   },
-  email: 'contact@elias-automation.com',
+  // Aucune adresse publique : l'ancien domaine n'appartient pas à Elias (31 décembre 2026).
+  email: '',
   location: 'France',
   // Événement Cal.com fixé côté Worker pour la lecture et la création.
   booking: {
