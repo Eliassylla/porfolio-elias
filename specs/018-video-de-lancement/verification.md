@@ -39,3 +39,10 @@ jusqu'à l'écran, puis « Méthode » s'écrit.
 - Safari et iPhone réel, thème sombre, tailles intermédiaires, téléphone couché.
 - L'image d'attente noire à 0 s sur une connexion lente : à juger par Elias sur l'aperçu.
 - Aucun déploiement, aucune prévisualisation Vercel.
+
+## Ouverture à 0,10 s
+
+Retour d'Elias sur l'aperçu, le 1er janvier 2027 : la vidéo démarre seule sur son iPhone ; l'ouverture
+est à prendre à 0,10 s. Les deux MP4 sont recoupés de trois images (537 images, 17,9 s) et réencodés
+depuis les MP4 déjà livrés : SSIM 0,999 avec eux. Large 3,1 Mo, carré 1,9 Mo.
+Rejoués sur ce changement : compilation, parcours d'acceptation et de Méthode, 42 réussis, 0 échec.
