@@ -40,9 +40,8 @@ jusqu'à l'écran, puis « Méthode » s'écrit.
 - L'image d'attente noire à 0 s sur une connexion lente : à juger par Elias sur l'aperçu.
 - Aucun déploiement, aucune prévisualisation Vercel.
 
-## Ouverture à 0,10 s
+## Ouverture gardée à 0 s
 
-Retour d'Elias sur l'aperçu, le 1er janvier 2027 : la vidéo démarre seule sur son iPhone ; l'ouverture
-est à prendre à 0,10 s. Les deux MP4 sont recoupés de trois images (537 images, 17,9 s) et réencodés
-depuis les MP4 déjà livrés : SSIM 0,999 avec eux. Large 3,1 Mo, carré 1,9 Mo.
-Rejoués sur ce changement : compilation, parcours d'acceptation et de Méthode, 42 réussis, 0 échec.
+Le 1er janvier 2027, Elias a vu l'aperçu sur son iPhone, où la vidéo démarre seule. Une ouverture à
+0,10 s a été essayée (0b13535) puis retirée à sa demande : l'ouverture à 0 s lui suffit. Les fichiers
+vidéo et le code sont ceux de 1dc6fc0, dont tous les contrôles GitHub étaient verts.
