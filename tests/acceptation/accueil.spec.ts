@@ -219,7 +219,7 @@ for (const depart of ["l'introduction", "la présentation"]) {
     await page.getByLabel("Votre e-mail").fill("claire@exemple.fr");
     await page.getByRole("button", { name: "Choisir un créneau" }).click();
     await expect(page.getByText("Étape 2 sur 2")).toBeVisible();
-    await page.getByRole("button", { name: "9:00", exact: true }).click();
+    await page.getByRole("button", { name: /^9:00/ }).click();
     await expect(page.getByRole("button", { name: "Confirmer l'appel" })).toBeEnabled();
   });
 }
