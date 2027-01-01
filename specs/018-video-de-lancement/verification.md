@@ -1,7 +1,8 @@
 # Vérification : la vidéo de lancement dans sa carte
 
-1er janvier 2027. Base : `chantier/15-accueil` au commit ab0476e, plus les modifications de ce chantier
-(arbre de travail avant commit ; le commit qui les porte suit ce fichier).
+1er janvier 2027. Contrôles rejoués sur le commit de fusion de `main` (fe89aa5, PR #20 comprise) dans
+la branche, arbre propre. Seul ce fichier a changé ensuite. Les captures, elles, ont été regardées sur
+4ef4811, avant cette mise à jour, qui ne touche ni la carte vidéo ni la transition vers Méthode.
 
 ## Contrôles exécutés
 
@@ -9,14 +10,11 @@
 |---|---|
 | `npm run typecheck` | Réussi |
 | `npm run lint` | 0 erreur, 4 avertissements déjà présents |
-| `npm test` | 45 tests réussis sur 45 |
+| `npm test` | 47 tests réussis sur 47 |
 | `npm run build` | Réussi ; vidéos dans le build : large 3,0 Mo, carrée 1,9 Mo |
-| Parcours Playwright (acceptation et compléments, trois écrans) | 66 réussis, 24 ignorés, 9 échecs |
+| Parcours Playwright (acceptation et compléments, trois écrans) | 81 réussis, 24 ignorés, 0 échec |
 
-Les 9 échecs sont les tests 2 et 8 de `tests/acceptation/accueil.spec.ts` sur les trois écrans. Le
-test 2 attend une liste de titres sans « Quel problème voulez-vous résoudre ? » ; le test 8 attend
-« Étape 1 sur 3 ». Ils portent sur la question et la réservation, pas sur la vidéo. Non rejoués sur
-la base sans ce chantier : leur antériorité reste à confirmer.
+Avant la PR #20, les tests d'acceptation 2 et 8 échouaient sur les trois écrans ; elle les a mis à jour.
 Les parcours qui touchent la vidéo passent : pause et reprise (6), animations réduites (9), la carte
 qui grandit vers Méthode et le retour, téléphone tourné sur « Vidéo de lancement ».
 
