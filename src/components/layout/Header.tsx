@@ -43,7 +43,7 @@ export function Header() {
         {/* Toujours là, sur toute la page (demande d'Elias, 30 décembre 2026). */}
         <button
           type="button"
-          {...reservation}
+          {...reservation} data-reserver
           className={cn(
             'h-10 rounded-full bg-bleu px-4 text-[0.90625rem] font-semibold text-white transition-colors duration-200 hover:bg-[#164be0] max-[359px]:px-3 max-[359px]:text-[0.8125rem]',
             FOCUS,

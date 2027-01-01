@@ -151,6 +151,45 @@ describe("Worker de réservation", () => {
     expect(response.status).toBe(502);
   });
 
+  const dispo = () => Response.json({ data: { "2026-08-12": [{ start: "2026-08-12T09:30:00.000Z" }] } });
+  const reserver = (reponse: () => Promise<Response>) =>
+    createBookingApiHandler(vi.fn().mockResolvedValueOnce(dispo()).mockImplementationOnce(reponse), "cal_test")(
+      apiRequest({
+        action: "book",
+        start: "2026-08-12T09:30:00.000Z",
+        timeZone: "UTC",
+        attendee: { name: "Ada Lovelace", email: "ada@example.com" },
+        bookingFieldsResponses: fields,
+      }),
+    );
+
+  it("dit de regarder ses e-mails quand Cal.com ne répond pas après l'envoi", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const reponse of [
+      () => Promise.reject(new TypeError("fetch failed")),
+      () => Promise.resolve(new Response("", { status: 500 })),
+    ]) {
+      const response = await reserver(reponse);
+      expect(response.status).toBe(502);
+      expect(((await response.json()) as { error: string }).error).toContain("Regardez vos e-mails");
+    }
+  });
+
+  it("dit quand l'adresse e-mail est refusée, sans la recopier dans les journaux", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    journal.mockClear();
+    const refus = (message: string) => () =>
+      Promise.resolve(Response.json({ status: "error", error: { message, demande: fields.notes } }, { status: 400 }));
+    const email = await reserver(refus("email_domain_cannot_receive_mail: ada@example.com"));
+    expect(email.status).toBe(422);
+    expect(((await email.json()) as { error: string }).error).toContain("adresse e-mail");
+    expect((await reserver(refus("autre champ refusé"))).status).toBe(502);
+    const ecrit = JSON.stringify(journal.mock.calls);
+    expect(ecrit).toContain("autre champ refusé");
+    expect(ecrit).not.toContain("ada@example.com");
+    expect(ecrit).not.toContain(fields.notes);
+  });
+
   it("mesure le corps même sans Content-Length", async () => {
     const handler = createBookingApiHandler(vi.fn(), "cal_test");
     const request = new Request("https://portfolio.example/api/booking", {
