@@ -13,7 +13,7 @@ Le visiteur voit, dans cet ordre, et rien d'autre :
    Puis **la transition** : l'écran reste fixe, des carrés tombent du haut, « Services » est déjà derrière en grand, et la caméra recule : le titre se pose, puis « Automatisation » et sa phrase, puis la carte, en squelette. Services est en sombre, comme le bas de page.
 3. **Automatisation** : la carte attend en squelette d'être entière à l'écran ; la liste apparaît, le curseur active « Relancer les factures », puis Google Sheets, Gmail et Slack se valident.
 4. **Application sur mesure** : le tableur devient une application, puis un clic note la relance.
-5. **Vidéo de lancement** : la vidéo ChatGPT d'Elias en entier (42 secondes, sans son), avec un bouton pause.
+5. **Vidéo de lancement** : la vidéo de lancement d'Elias en entier (18 secondes, sans son), avec un bouton pause. Voir `specs/018-video-de-lancement/spec.md`.
 6. **Le bas de page**, réduit à « © 2026 Elias Sylla ».
 
 La barre reste en haut, sur ordinateur comme sur téléphone. La photo ouvre la carte de présentation. « Réserver un appel » ouvre la réservation actuelle.
