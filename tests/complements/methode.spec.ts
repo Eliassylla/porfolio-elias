@@ -123,7 +123,6 @@ test("aucune bande noire au-dessus de Méthode quand elle arrive ou repart", asy
   const aller = await relire();
   // On est bien passé là où la bande se voyait : la section à quelques pixels du haut.
   expect(aller.filter((v) => v.haut > 1 && v.haut < 90).length).toBeGreaterThan(3);
-  console.log(info.project.name, "montrée trop tôt", Math.max(0, ...aller.filter((v) => v.montree).map((v) => v.haut)));
   for (const v of aller) if (v.montree) expect(v.haut).toBeLessThanOrEqual(1);
   // Et en remontant.
   for (let i = 0; i < 200 && (await haut()) < 90; i++) {

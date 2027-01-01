@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Globe2, Video } from "lucide-react";
-import { useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
 import portrait from "@/assets/accueil/portrait.webp";
@@ -35,7 +35,20 @@ function BoutonPrincipal({ className, ...props }: ComponentPropsWithoutRef<"butt
   );
 }
 
-function Entete({ etape, titre, retour }: { etape: number; titre: string; retour?: () => void }) {
+/** Le titre d'une étape reçoit le focus quand elle s'affiche : un lecteur d'écran l'annonce. */
+function Titre({ focus, className, children }: { focus: boolean; className?: string; children: string }) {
+  const titre = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (focus) titre.current?.focus({ preventScroll: true });
+  }, [focus]);
+  return (
+    <h2 ref={titre} tabIndex={-1} className={cn("font-titre text-2xl font-semibold tracking-[-0.026em] text-encre outline-none md:text-[1.75rem]", className)}>
+      {children}
+    </h2>
+  );
+}
+
+function Entete({ etape, titre, focus, retour }: { etape: number; titre: string; focus: boolean; retour?: () => void }) {
   return (
     <header className="pr-10">
       <p className="flex h-6 items-center gap-1 text-[0.90625rem] font-medium text-gris">
@@ -51,7 +64,7 @@ function Entete({ etape, titre, retour }: { etape: number; titre: string; retour
         )}
         Étape {etape} sur 2
       </p>
-      <h2 className="mt-1 font-titre text-2xl font-semibold leading-tight tracking-[-0.026em] text-encre md:text-[1.75rem]">{titre}</h2>
+      <Titre focus={focus} className="mt-1 leading-tight">{titre}</Titre>
     </header>
   );
 }
@@ -118,7 +131,8 @@ export function BookingIntakeForm({ initialValues, onContinue }: BookingIntakeFo
 
   return (
     <div className="p-6 md:p-8">
-      <Entete etape={1} titre="Parlez-moi de votre besoin" />
+      {/* À l'ouverture, c'est la fenêtre qui place le focus ; ici, seulement au retour de l'étape 2. */}
+      <Entete etape={1} titre="Parlez-moi de votre besoin" focus={initialValues.name !== ""} />
       <form noValidate className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit(onContinue)}>
         <Champ id="reservation-problem" nom="Votre problème" erreur={errors.problem?.message}>
           <textarea rows={3} placeholder="Ex. je relance mes devis à la main" className={cn(CHAMP, "h-[6.5rem] resize-none py-3 leading-6")} {...champ("problem")} />
@@ -190,7 +204,7 @@ export function BookingSlotPicker({
 
   return (
     <div className="flex min-h-full flex-col px-6 pt-6 text-encre md:px-8 md:pt-8">
-      <Entete etape={2} titre="Choisissez un créneau" retour={isSubmitting ? undefined : onBack} />
+      <Entete etape={2} titre="Choisissez un créneau" focus retour={isSubmitting ? undefined : onBack} />
 
       {status === "loading" && <p role="status" className="mt-8 text-gris">Chargement des créneaux…</p>}
 
@@ -268,9 +282,9 @@ export function BookingSuccess({ email, confirmation, onClose }: BookingSuccessP
   const quand = ecrire(new Date(confirmation.start), { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div role="status" className="flex min-h-full flex-col items-center justify-center p-8 text-center text-encre">
+    <div className="flex min-h-full flex-col items-center justify-center p-8 text-center text-encre">
       <CheckCircle2 aria-hidden="true" className="size-14 text-[#12a150]" />
-      <h2 className="mt-5 font-titre text-2xl font-semibold tracking-[-0.026em] md:text-[1.75rem]">Votre appel est confirmé</h2>
+      <Titre focus className="mt-5">Votre appel est confirmé</Titre>
       <p className="mt-3 text-balance font-semibold">{majuscule(quand)}</p>
       <p className="mt-2 max-w-sm text-balance break-words text-gris">30 minutes sur Google Meet. L'invitation arrive à {email}.</p>
       <BoutonPrincipal type="button" className="mt-8 max-w-60" onClick={onClose}>Fermer</BoutonPrincipal>

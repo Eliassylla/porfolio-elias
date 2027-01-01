@@ -6,18 +6,19 @@ const REPONSES = ["Des tâches répétitives", "Des informations éparpillées",
 const DATES = ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-11"];
 const HEURES = Array.from({ length: 16 }, (_, i) => `${String(9 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
 
-async function simuler(page: Page, { pris = false } = {}) {
+async function simuler(page: Page, { pris = false, perdu = false } = {}) {
   const envois: Record<string, unknown>[] = [];
-  let refus = pris;
+  let refus = pris || perdu;
   await page.route("**/api/booking", async (route) => {
     const corps = route.request().postDataJSON();
     if (corps.action === "availability") {
-      const data = DATES.map((date) => ({ date, slots: HEURES.map((time) => ({ start: `${date}T${time}:00.000Z`, time, label: time })) }));
+      const data = DATES.map((date) => ({ date, slots: HEURES.slice(envois.length ? 1 : 0).map((time) => ({ start: `${date}T${time}:00.000Z`, time, label: time })) }));
       return route.fulfill({ json: { data } });
     }
     envois.push(corps);
+    if (perdu && envois.length === 1) return route.abort();
     if (refus) {
-      refus = false;
+      refus = false; // une seule fois
       return route.fulfill({ status: 409, json: { error: "Ce créneau n’est plus disponible. Choisissez-en un autre." } });
     }
     return route.fulfill({ json: { data: { uid: "essai", start: corps.start, status: "accepted" } } });
@@ -45,6 +46,8 @@ async function remplir(page: Page) {
   await reservation(page).getByLabel("Votre e-mail").fill("claire@exemple.fr");
   await reservation(page).getByRole("button", { name: "Choisir un créneau" }).click();
   await expect(reservation(page).getByText("Étape 2 sur 2")).toBeVisible();
+  // Un lecteur d'écran entend la nouvelle étape.
+  await expect(reservation(page).getByRole("heading", { name: "Choisissez un créneau" })).toBeFocused();
 }
 
 test("la question suit Méthode : quatre réponses alignées, et la réponse choisie remplit le formulaire", async ({ page }, info) => {
@@ -120,7 +123,7 @@ test("on réserve en deux étapes, et le problème part dans les notes", async (
   })).toBeLessThanOrEqual(0);
 
   await confirmer.click();
-  await expect(cadre.getByRole("heading", { name: "Votre appel est confirmé" })).toBeVisible();
+  await expect(cadre.getByRole("heading", { name: "Votre appel est confirmé" })).toBeFocused();
   expect(envois).toHaveLength(1);
   expect(envois[0]).toMatchObject({
     start: "2027-01-05T14:00:00.000Z",
@@ -141,10 +144,39 @@ test("un créneau pris entre-temps le dit, et on en choisit un autre", async ({ 
   await cadre.getByRole("button", { name: "9:00", exact: true }).click();
   await cadre.getByRole("button", { name: "Confirmer l'appel" }).click();
   await expect(cadre.getByRole("alert")).toContainText("n’est plus disponible");
+  // La liste est rechargée : le créneau pris n'y est plus.
+  await expect(cadre.getByRole("button", { name: "9:00", exact: true })).toHaveCount(0);
+  await expect(cadre.getByRole("button", { name: "Confirmer l'appel" })).toBeDisabled();
   await cadre.getByRole("button", { name: "9:30", exact: true }).click();
   await cadre.getByRole("button", { name: "Confirmer l'appel" }).click();
   await expect(cadre.getByRole("heading", { name: "Votre appel est confirmé" })).toBeVisible();
   expect(envois).toHaveLength(2);
+});
+
+test("une réponse perdue ne pousse pas à réserver deux fois", async ({ page }) => {
+  await simuler(page, { perdu: true });
+  await page.goto("/");
+  await reserver(page).click();
+  const cadre = reservation(page);
+  await cadre.getByLabel("Votre problème").fill("Trop de copier-coller");
+  await remplir(page);
+  await cadre.getByRole("button", { name: "9:00", exact: true }).click();
+  await cadre.getByRole("button", { name: "Confirmer l'appel" }).click();
+  await expect(cadre.getByRole("alert")).toContainText("Regardez vos e-mails avant de réessayer");
+  await cadre.getByRole("button", { name: "Confirmer l'appel" }).click();
+  await expect(cadre.getByRole("alert")).toContainText("peut-être déjà réservé à votre nom");
+});
+
+test("ouverte depuis la carte de présentation, la réservation rend le focus au menu", async ({ page }) => {
+  await simuler(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ouvrir la présentation d'Elias" }).click();
+  await page.getByRole("dialog", { name: "Elias Sylla" }).getByRole("button", { name: "Réserver un appel" }).click();
+  await expect(reservation(page)).toBeVisible();
+  await page.waitForTimeout(600);
+  await page.keyboard.press("Escape");
+  await expect(reservation(page)).toBeHidden();
+  await expect(reserver(page)).toBeFocused();
 });
 
 test("un téléphone qu'on tourne reste sur la question", async ({ page }, info) => {
