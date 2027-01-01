@@ -353,18 +353,25 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
       if (!ordinateur) zone.current!.style.top = `calc(100svh - ${zone.current!.offsetHeight}px)`;
     };
 
+    /** La plus petite taille de la vidéo (carrée ou 16:9) qui couvre une boîte, comme `object-cover`. */
+    const couvrir = (largeur: number, hauteur: number) => {
+      const rapport = Number(video.dataset.rapport) || 1;
+      const large = Math.max(largeur, hauteur * rapport);
+      return [large, large / rapport];
+    };
+
     // Pendant la transition, la carte a déjà la taille de l'écran : seule sa découpe s'ouvre et se referme.
     // Changer sa taille à chaque image l'arrondirait au pixel, et le cadre tremblerait.
     let etalee = false;
     const etaler = (oui: boolean) => {
       etalee = oui;
       const { x, y, L, H, F } = m;
-      const cote = Math.max(L, F);
+      const [large, haut] = couvrir(L, F);
       gsap.set(film, oui
         ? { left: -x, top: -y, right: "auto", bottom: "auto", width: L, height: F, borderRadius: 0, backgroundColor: "transparent" }
         : { clearProps: "left,top,right,bottom,width,height,borderRadius,backgroundColor,clipPath" });
       gsap.set(video, oui
-        ? { position: "absolute", left: (L - cote) / 2, top: (F - cote) / 2, width: cote, height: cote, maxWidth: "none", willChange: "transform" }
+        ? { position: "absolute", left: (L - large) / 2, top: (F - haut) / 2, width: large, height: haut, maxWidth: "none", willChange: "transform" }
         : { clearProps: "all" });
       gsap.set(mot, oui ? { bottom: F - H } : { clearProps: "bottom" });
       if (!oui) pause.style.transform = "";
@@ -379,9 +386,9 @@ function PassageRetenu({ ordinateur, uneLigne, posee }: { ordinateur: boolean; u
         const reste = 1 - k;
         const [haut, droite, bas, gauche] = [y * reste, (L - x - l) * reste, (F - y - h) * reste, x * reste];
         film.style.clipPath = `inset(${haut}px ${droite}px ${bas}px ${gauche}px round ${rayon * reste}px)`;
-        // La vidéo est carrée : elle couvre toujours la découpe, au même cadrage que dans la carte.
-        const cote = Math.max(L, F), carree = Math.max(l, h) + 2;
-        const echelle = ((carree + (cote - carree) * k) / cote) * (1 + 0.08 * clair);
+        // La vidéo garde sa forme : elle couvre toujours la découpe, au même cadrage que dans la carte.
+        const ecran = couvrir(L, F)[0], depart = couvrir(l, h)[0] + 2;
+        const echelle = ((depart + (ecran - depart) * k) / ecran) * (1 + 0.08 * clair);
         video.style.transform = `translate3d(${(gauche - droite) / 2}px, ${(haut - bas) / 2}px, 0) scale(${echelle})`;
         video.style.filter = clair > 0 && clair < 1 ? `blur(${(14 * clair).toFixed(1)}px)` : "";
         pause.style.transform = `translate(${-droite}px, ${-bas}px)`;

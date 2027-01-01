@@ -1,21 +1,35 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import film from "@/assets/accueil/video-chatgpt.mp4";
-import debut from "@/assets/accueil/video-debut.webp";
-import image from "@/assets/accueil/video-image.webp";
+import carre from "@/assets/accueil/video-lancement-carre.mp4";
+import carreDebut from "@/assets/accueil/video-lancement-carre-debut.webp";
+import carreImage from "@/assets/accueil/video-lancement-carre-image.webp";
+import large from "@/assets/accueil/video-lancement-large.mp4";
+import largeDebut from "@/assets/accueil/video-lancement-large-debut.webp";
+import largeImage from "@/assets/accueil/video-lancement-large-image.webp";
+import { ORDINATEUR, useMedia } from "@/hooks/useMedia";
+
+/** Une vidéo par forme de carte : carrée sur téléphone, 16:9 à partir de la tablette. */
+const FORMATS = {
+  carre: { film: carre, debut: carreDebut, image: carreImage, rapport: 1 },
+  large: { film: large, debut: largeDebut, image: largeImage, rapport: 16 / 9 },
+};
 
 /**
- * La vidéo ChatGPT d'Elias en entier (42 s), en boucle et sans son. Elle ne se charge qu'à
+ * La vidéo de lancement d'Elias en entier (18 s), en boucle et sans son. Elle ne se charge qu'à
  * l'approche, tourne quand elle est à l'écran et respecte la pause du visiteur.
- * `suite` se dessine par-dessus : c'est la transition vers Méthode, qui agrandit `data-film` (Passage.tsx).
+ * `suite` se dessine par-dessus : c'est la transition vers Méthode, qui agrandit `data-film` (Passage.tsx)
+ * et lit `data-rapport` pour garder le cadrage de la carte.
  */
 export function Video({ immobile, suite }: { immobile: boolean; suite?: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
   const voulue = useRef(!immobile);
   const [enLecture, setEnLecture] = useState(false);
+  const format = FORMATS[useMedia(ORDINATEUR) ? "large" : "carre"];
 
+  useEffect(() => { voulue.current = !immobile; }, [immobile]);
+
+  // Un téléphone qu'on tourne change de fichier : les observateurs repartent, et la lecture avec eux.
   useEffect(() => {
     const element = video.current!;
-    voulue.current = !immobile;
     if (immobile) element.pause();
     const lire = () => element.play().catch(() => undefined); // refusée par l'appareil : le bouton reste
     const approche = new IntersectionObserver(([e]) => {
@@ -30,7 +44,7 @@ export function Video({ immobile, suite }: { immobile: boolean; suite?: ReactNod
     approche.observe(carte);
     ecran.observe(carte);
     return () => { approche.disconnect(); ecran.disconnect(); };
-  }, [immobile]);
+  }, [immobile, format]);
 
   const basculer = () => {
     // Le bouton fait ce que son étiquette annonce, même si la vidéo vient de s'arrêter hors écran.
@@ -45,8 +59,9 @@ export function Video({ immobile, suite }: { immobile: boolean; suite?: ReactNod
      <div data-film className="absolute inset-0 z-20 overflow-hidden rounded-[28px] bg-gris-clair md:rounded-[35px]">
       <video
         ref={video}
-        src={film}
-        poster={immobile ? image : debut}
+        src={format.film}
+        poster={immobile ? format.image : format.debut}
+        data-rapport={format.rapport}
         muted
         loop
         playsInline
